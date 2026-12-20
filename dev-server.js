@@ -3,13 +3,22 @@ const http = require('node:http');
 const path = require('node:path');
 
 const root = __dirname;
-const apiOrigin = new URL('https://exchange-seven-jade.vercel.app');
+const apiOrigin = new URL('https://binancetrade.vercel.app');
 const port = Number(process.env.PORT) || 3000;
 const maxRequestSize = 4_300_000;
 const publicFiles = new Map([
     ['/', 'index.html'],
     ['/index.html', 'index.html'],
     ['/phone-preview.html', 'phone-preview.html'],
+    ['/wallet-overview.html', 'wallet-overview.html'],
+    ['/overview-live.html', 'overview-live.html'],
+    ['/overview-live.html', 'overview-live.html'],
+    ['/mobile-bottom-nav.svg', 'mobile-bottom-nav.svg'],
+    ['/mobile-nav-markets-active.svg', 'mobile-nav-markets-active.svg'],
+    ['/mobile-nav-trade-active.svg', 'mobile-nav-trade-active.svg'],
+    ['/mobile-nav-futures-active.svg', 'mobile-nav-futures-active.svg'],
+    ['/mobile-nav-assets-active.svg', 'mobile-nav-assets-active.svg'],
+    ['/home-menu-grid.svg', 'home-menu-grid.svg'],
     ['/idGOzgQxaB_1791706713499.png', 'idGOzgQxaB_1791706713499.png'],
     ['/manifest.webmanifest', 'manifest.webmanifest'],
     ['/service-worker.js', 'service-worker.js'],
@@ -22,6 +31,7 @@ const contentTypes = {
     '.html': 'text/html; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8',
     '.png': 'image/png',
+    '.svg': 'image/svg+xml',
     '.apk': 'application/vnd.android.package-archive',
     '.webmanifest': 'application/manifest+json; charset=utf-8'
 };

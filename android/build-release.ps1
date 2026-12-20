@@ -114,7 +114,7 @@ try {
     }
     Copy-Item -LiteralPath $apk -Destination $publishedApk -Force
     Set-Content -LiteralPath $versionCodeFile -Value $versionCode -NoNewline
-    Write-Output "Built signed Exchange Android APK version $($env:ANDROID_VERSION_NAME): $publishedApk"
+    Write-Output "Built signed Binance Android APK version $($env:ANDROID_VERSION_NAME): $publishedApk"
 } finally {
     Remove-Item Env:ANDROID_KEYSTORE_PASSWORD -ErrorAction SilentlyContinue
     Remove-Item Env:ANDROID_KEY_PASSWORD -ErrorAction SilentlyContinue

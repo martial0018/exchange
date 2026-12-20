@@ -1,6 +1,6 @@
-# Exchange Android APK
+# Binance Android APK
 
-This Android app is a signed native package that opens the live Exchange site in
+This Android app is a signed native package that opens the live Binance site in
 an Android WebView. An internet connection is required. Android customers can
 download the APK directly from the website without using Google Play.
 The attached Binance image is also displayed as the native splash screen while

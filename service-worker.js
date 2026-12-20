@@ -1,7 +1,8 @@
-const CACHE_NAME = 'exchange-app-shell-v9';
+const CACHE_NAME = 'exchange-app-shell-v12';
 const APP_SHELL = [
     '/',
     '/index.html',
+    '/wallet-overview.html',
     '/manifest.webmanifest',
     '/app-icon-192.png',
     '/app-icon-512.png',
@@ -40,7 +41,7 @@ self.addEventListener('fetch', (event) => {
         fetch(request).catch(async () => {
             const cachedPage = await caches.match(request) || await caches.match('/index.html');
             if (cachedPage) return cachedPage;
-            return new Response('Exchange is unavailable offline. Reconnect to the internet and try again.', {
+            return new Response('Binance is unavailable offline. Reconnect to the internet and try again.', {
                 status: 503,
                 headers: { 'Content-Type': 'text/plain; charset=utf-8' }
             });

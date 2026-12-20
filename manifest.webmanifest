@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Exchange",
-  "short_name": "Exchange",
+  "name": "Binance",
+  "short_name": "Binance",
   "description": "A mobile-friendly exchange market dashboard.",
   "start_url": "/index.html",
   "scope": "/",

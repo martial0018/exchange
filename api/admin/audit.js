@@ -41,7 +41,7 @@ module.exports = async function handler(req, res) {
         const requestUrl = new URL(req.url, 'https://exchange.invalid');
         if (requestUrl.searchParams.get('testTelegram') === '1') {
             const sent = await sendTelegramActivity('Telegram test notification', admin, [
-                'Test message from the Exchange production alert configuration.'
+                'Test message from the Binance production alert configuration.'
             ]);
             if (!sent) {
                 return sendJson(res, 502, {

@@ -19,8 +19,8 @@
  <meta name="mobile-web-app-capable" content="yes">
  <meta name="apple-mobile-web-app-capable" content="yes">
  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
- <meta name="apple-mobile-web-app-title" content="Exchange">
- <title>Exchange</title>
+ <meta name="apple-mobile-web-app-title" content="Binance">
+ <title>Binance</title>
  <link rel="icon" type="image/png" href="./idGOzgQxaB_1791706713499.png">
  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
  <link rel="manifest" href="./manifest.webmanifest">
@@ -60,6 +60,233 @@
  </script>
 
  <style>
+  #refinedTopNavigation.top-bar {
+   width: 100%;
+   max-width: 412px;
+   height: 58px;
+   padding: 0 14px;
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   background: linear-gradient(180deg, #181c24 0%, #1b2028 100%);
+   border-radius: 14px;
+   border: 1px solid rgba(255,255,255,.04);
+   box-shadow: 0 16px 40px rgba(0,0,0,.45);
+  }
+  #appBody.home-header-mode #refinedTopNavigation {
+   display: flex;
+  }
+  #appBody:not(.home-header-mode) #refinedTopNavigation {
+   display: none !important;
+  }
+  #appBody.assets-header-mode #refinedTopNavigation,
+  #appBody.assets-header-mode > header:not(#refinedTopNavigation) {
+   display: none !important;
+  }
+  .assets-section-tabs {
+   display: flex;
+   height: 45px;
+   align-items: center;
+   gap: 16px;
+   padding: 0 16px;
+   background: #1f2630;
+   border-bottom: 1px solid #343d49;
+  }
+  .assets-section-tabs button {
+   display: inline-flex;
+   height: 44px;
+   align-items: center;
+   padding: 0;
+   border: 0;
+   border-bottom: 2px solid transparent;
+   background: transparent;
+   color: #929baa;
+   font-size: 17.5px;
+   font-weight: 600;
+  }
+  .assets-section-tabs button.active {
+   color: #eaecef;
+  }
+  #appBody:not(.assets-header-mode) .assets-section-tabs {
+   display: none;
+  }
+  #appBody.home-header-mode > header:not(#refinedTopNavigation) {
+   display: none !important;
+  }
+  #appBody:not(.home-header-mode) > header:not(#refinedTopNavigation) {
+   display: flex;
+  }
+  #refinedTopNavigation .left-actions,
+  #refinedTopNavigation .right-actions {
+   display:flex;
+   align-items:center;
+   flex-shrink:0;
+  }
+  #refinedTopNavigation .left-actions { gap:16px; }
+  #refinedTopNavigation .right-actions { gap:18px; }
+  #refinedTopNavigation .icon-btn {
+   position:relative;
+   display:inline-flex;
+   align-items:center;
+   justify-content:center;
+   padding:0;
+   margin:0;
+   background:transparent;
+   border:0;
+   color:#f0f2f5;
+   cursor:pointer;
+   flex-shrink:0;
+  }
+  #refinedTopNavigation .segmented-switch {
+   display:inline-flex;
+   align-items:center;
+   margin:0 auto;
+   height:38px;
+   padding:3px;
+   gap:2px;
+   background:#222730;
+   border:1px solid #2b323d;
+   border-radius:10px;
+   flex-shrink:0;
+  }
+  #refinedTopNavigation .segmented-tab {
+   display:inline-flex;
+   align-items:center;
+   justify-content:center;
+   height:32px;
+   padding:0 16px;
+   font-size:14.5px;
+   font-weight:500;
+   line-height:1;
+   border-radius:8px;
+   border:1px solid transparent;
+   cursor:pointer;
+  }
+  #refinedTopNavigation .segmented-tab.active {
+   background:#3a404c;
+   border-color:rgba(255,255,255,.08);
+   box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+   color:#fff;
+  }
+  #refinedTopNavigation .segmented-tab:not(.active) {
+   background:transparent;
+   color:#8b93a1;
+  }
+  #refinedTopNavigation .unread-badge {
+   position:absolute;
+   top:-6px;
+   right:-9px;
+   background:#f3ba2f;
+   color:#181c24;
+   font-size:10px;
+   font-weight:700;
+   line-height:1;
+   border-radius:999px;
+   padding:2px 4.5px;
+   pointer-events:none;
+  }
+  #refinedTopNavigation {
+   width: min(402px, 100%);
+   height: 58px !important;
+   min-height: 58px !important;
+   margin: 0 auto;
+   padding: 0 14px;
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   background: linear-gradient(180deg, #181c24 0%, #1b2028 100%);
+   color: #f0f2f5;
+   border-radius: 10px;
+  }
+  .refined-left-group,
+  .refined-right-group {
+   display: flex;
+   align-items: center;
+   flex-shrink: 0;
+  }
+  .refined-left-group { gap: 16px; }
+  .refined-right-group { gap: 18px; }
+  .refined-icon-btn {
+   position: relative;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 22px;
+   height: 22px;
+   color: #f0f2f5;
+   background: transparent;
+   border: 0;
+   padding: 0;
+  }
+  .refined-icon-btn svg { width: 22px; height: 22px; }
+  .refined-avatar {
+   width: 34px;
+   height: 34px;
+   border-radius: 50%;
+   overflow: hidden;
+   background: #2b303a;
+  }
+  .refined-avatar svg { width: 34px; height: 34px; }
+  .refined-segmented-switch {
+   height: 38px;
+   display: inline-flex;
+   align-items: center;
+   background: #222730;
+   border: 1px solid #2b323f;
+   border-radius: 10px;
+   padding: 3px;
+  }
+  .refined-tab {
+   height: 30px;
+   padding: 0 12px;
+   border: 0;
+   border-radius: 7px;
+   background: transparent;
+   color: #848e9c;
+   font-size: 12px;
+   font-weight: 600;
+  }
+  .refined-tab.active {
+   background: #3a414d;
+   color: #f0f2f5;
+  }
+  .refined-badge {
+   position: absolute;
+   right: -7px;
+   top: -8px;
+   height: 16px;
+   min-width: 24px;
+   padding: 0 3px;
+   border-radius: 999px;
+   background: #f3ba2f;
+   color: #1e2329;
+   font-size: 8px;
+   font-weight: 700;
+   line-height: 16px;
+  }
+  html:not([data-p2p-enabled]) [onclick="openP2PPage()"] {
+   display: none !important;
+  }
+  html:not([data-p2p-enabled])[data-initial-app-page="p2p"] #p2pModal {
+   display: none !important;
+  }
+  #assetsPage.overview-live-assets:not(.hidden) {
+   display: flex !important;
+   flex-direction: column;
+   padding: 0 !important;
+   background: #1f2630 !important;
+   overflow-x: hidden !important;
+  }
+  #assetsOverviewLiveFrame {
+   display: block;
+   width: 100%;
+   height: auto;
+   min-height: 0;
+   margin-top: 16px;
+   flex: 1 1 auto;
+   border: 0;
+   background: #1f2630;
+  }
   html[data-initial-app-page]:not([data-initial-app-page="trade"]):not([data-initial-app-page="futuresTrade"]) body > main {
    display: none !important;
   }
@@ -70,14 +297,11 @@
   html[data-initial-app-page="convert"] #convertPage {
    display: flex !important;
   }
-  html:not([data-p2p-enabled]) [onclick="openP2PPage()"] {
-   display: none !important;
-  }
-  html:not([data-p2p-enabled])[data-initial-app-page="p2p"] #p2pModal {
-   display: none !important;
-  }
   .mobile-bottom-nav {
    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+  .mobile-bottom-nav-art {
+   display: none;
   }
   @media (max-width: 767px) {
    #appBody {
@@ -1601,6 +1825,7 @@
    #appBody.markets-mobile-mode > header {
     display: none !important;
    }
+
    header > div:first-child {
     min-width: 0;
     flex: 1 1 auto;
@@ -2664,33 +2889,97 @@
     padding-bottom: max(10px, env(safe-area-inset-bottom));
    }
 
-   #appBody.home-header-mode > header {
-    height: calc(40px + env(safe-area-inset-top));
-    min-height: calc(40px + env(safe-area-inset-top));
-    border-bottom: 0;
+   #mobileBottomNav {
+    height: calc(63px + max(10px, env(safe-area-inset-bottom)));
+    min-height: calc(63px + max(10px, env(safe-area-inset-bottom)));
     background: #202630;
-    padding-top: env(safe-area-inset-top);
-    padding-right: max(16px, env(safe-area-inset-right));
-    padding-left: max(16px, env(safe-area-inset-left));
    }
 
-   #appBody.guest-home-mode.home-header-mode #mobileHomeBrandLogo {
+   #mobileBottomNav::after {
+    position: absolute;
+    z-index: 2;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: 50%;
+    width: min(34%, 132px);
+    height: 4px;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: #edeef2;
+    content: "";
+    pointer-events: none;
+   }
+
+   #mobileBottomNav > .mobile-bottom-nav-art {
+    position: absolute;
+    z-index: 0;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: 21.4%;
     display: block;
-    width: 120px;
+    width: 74.1%;
     height: auto;
+    pointer-events: none;
    }
 
-   #appBody.guest-home-mode.home-header-mode #mobileProfileTrigger,
-   #appBody.guest-home-mode.home-header-mode #mobileSupportButton,
-   #appBody.guest-home-mode.home-header-mode #installAppButton,
-   #appBody.guest-home-mode.home-header-mode #mobileHomeQuickAction,
-   #appBody.guest-home-mode.home-header-mode #mobileStandardWalletAction,
-   #appBody.guest-home-mode.home-header-mode #accountNotifications {
-    display: none !important;
+   #mobileBottomNav > .mobile-nav-active-highlight {
+    position: absolute;
+    z-index: 0;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: 21.4%;
+    display: none;
+    width: 74.1%;
+    height: auto;
+    aspect-ratio: 778 / 165;
+    pointer-events: none;
    }
 
-   #appBody.guest-home-mode.home-header-mode #mobileHomeMenuButton {
-    display: flex;
+   #mobileBottomNav[data-active-tab="markets"] > .mobile-nav-markets-active,
+   #mobileBottomNav[data-active-tab="trade"] > .mobile-nav-trade-active,
+   #mobileBottomNav[data-active-tab="futures"] > .mobile-nav-futures-active,
+   #mobileBottomNav[data-active-tab="assets"] > .mobile-nav-assets-active {
+    display: block;
+   }
+
+   #mobileBottomNav [data-mobile-nav="markets"],
+   #mobileBottomNav [data-mobile-nav="trade"],
+   #mobileBottomNav [data-mobile-nav="futures"],
+   #mobileBottomNav [data-mobile-nav="assets"] {
+    position: relative;
+    z-index: 1;
+   }
+
+   #mobileBottomNav [data-mobile-nav="markets"] > *,
+   #mobileBottomNav [data-mobile-nav="trade"] > *,
+   #mobileBottomNav [data-mobile-nav="futures"] > *,
+   #mobileBottomNav [data-mobile-nav="assets"] > * {
+    visibility: hidden;
+   }
+
+    #mobileBottomNav [data-mobile-nav="home"].text-binanceYellow svg g {
+     fill: #F0B90B;
+    }
+
+    #mobileBottomNav [data-mobile-nav="home"].text-binanceMuted svg g {
+     fill: #929baa;
+    }
+
+    #mobileBottomNav [data-mobile-nav][aria-current="page"] > span {
+     color: #ffffff;
+    }
+
+   #appBody.home-header-mode > header {
+    width: 100%;
+    max-width: 412px;
+    height: calc(58px + env(safe-area-inset-top));
+    min-height: calc(58px + env(safe-area-inset-top));
+    margin: 0 auto;
+    border-bottom: 0;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 14px;
+    background: linear-gradient(180deg, #181c24 0%, #1b2028 100%);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    padding-top: env(safe-area-inset-top);
+    padding-right: max(14px, env(safe-area-inset-right));
+    padding-left: max(14px, env(safe-area-inset-left));
    }
 
    #appBody.guest-home-mode.home-header-mode #headerAccountMenuPanel {
@@ -2699,6 +2988,44 @@
     right: max(12px, env(safe-area-inset-right));
     left: auto;
     margin-top: 0;
+   }
+
+   #appBody.home-header-mode #mobileHomeBrandLogo,
+   #appBody.home-header-mode #installAppButton,
+   #appBody.home-header-mode #mobileHomeQuickAction,
+   #appBody.home-header-mode #mobileStandardWalletAction,
+   #appBody.home-header-mode #mobileHomeMenuButton,
+   #appBody.home-header-mode #mobileHeaderActions,
+   #appBody.home-header-mode #pageHeaderModes,
+   #appBody.home-header-mode #tradeHeaderModes,
+   #appBody.home-header-mode #headerAccountMenuButton {
+    display: none !important;
+   }
+
+   #appBody.home-header-mode #signedHomeProductSwitch {
+    display: flex !important;
+   }
+
+   #appBody.home-header-mode #signedHomePayAction,
+   #appBody.home-header-mode #notificationBellButton {
+    display: flex !important;
+   }
+
+   #appBody.home-header-mode #mobileProfileTrigger,
+   #appBody.home-header-mode #mobileSupportButton {
+    display: flex !important;
+   }
+
+   #appBody.home-header-mode #headerAccountMenu {
+    gap: 16px;
+   }
+
+   #appBody.home-header-mode #headerAccountActions {
+    gap: 18px;
+   }
+
+   #appBody.home-header-mode #headerAccountActions > :not([hidden]) ~ :not([hidden]) {
+    margin-left: 0 !important;
    }
 
    #appBody.guest-home-mode #userHomePage {
@@ -2807,69 +3134,109 @@
     font-weight: 600;
    }
 
-   #appBody:not(.guest-home-mode).home-header-mode > header {
-    background: #202630;
-    padding-right: max(16px, env(safe-area-inset-right));
-    padding-left: max(16px, env(safe-area-inset-left));
-   }
-
-   #appBody:not(.guest-home-mode).home-header-mode #mobileHomeBrandLogo,
-   #appBody:not(.guest-home-mode).home-header-mode #installAppButton,
-   #appBody:not(.guest-home-mode).home-header-mode #mobileHomeQuickAction,
-   #appBody:not(.guest-home-mode).home-header-mode #mobileStandardWalletAction {
-    display: none !important;
-   }
-
-   #appBody:not(.guest-home-mode).home-header-mode #signedHomeProductSwitch {
-    display: flex;
-   }
-
-   #appBody:not(.guest-home-mode).home-header-mode #signedHomeEarnAction {
-    display: flex;
-   }
-
-   #signedHomeProductSwitch {
+   #appBody.home-header-mode #signedHomeProductSwitch {
     position: absolute;
     top: 50%;
-    left: 46%;
+    left: 50%;
     display: none;
-    width: min(168px, calc(100vw - 208px));
+    width: auto;
     height: 38px;
     align-items: center;
-    border-radius: 14px;
-    background: #29313d;
-    padding: 4px;
+    justify-content: center;
+    gap: 2px;
+    border: 1px solid #2b323d;
+    border-radius: 10px;
+    background: #222730;
+    padding: 3px;
     transform: translate(-50%, -50%);
    }
 
    @media (max-width: 360px) {
-    #signedHomeProductSwitch button {
-     font-size: 11px;
+    #appBody.home-header-mode #signedHomeProductSwitch button {
+     padding-right: 10px;
+     padding-left: 10px;
+     font-size: 12px;
     }
    }
 
-   #signedHomeProductSwitch button {
+   #appBody.home-header-mode #signedHomeProductSwitch button {
     min-width: 0;
-    height: 30px;
-    flex: 1;
-    border-radius: 10px;
-    color: #7e8897;
-    font-size: 13px;
-    font-weight: 600;
-   }
-
-   #signedHomeProductSwitch button[aria-current="page"] {
-    background: #353f4d;
-    color: #eaecef;
-   }
-
-   #signedHomeEarnAction {
-    display: none;
-    width: 32px;
     height: 32px;
+    flex: 0 0 auto;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: #8b93a1;
+    font-size: 14.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    padding: 0 16px;
+   }
+
+   #appBody.home-header-mode #signedHomeProductSwitch button[aria-current="page"] {
+    border-color: rgba(255, 255, 255, 0.08);
+    background: #3a404c;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    color: #fff;
+   }
+
+   #appBody.home-header-mode #signedHomePayAction {
+    display: none;
+    width: 22px;
+    height: 22px;
     align-items: center;
     justify-content: center;
-    color: #d8dee8;
+    color: #f0f2f5;
+    padding: 0;
+   }
+
+   #appBody.home-header-mode #signedHomePayAction svg {
+    width: 22px;
+    height: 22px;
+   }
+
+   #appBody.home-header-mode #mobileProfileTrigger {
+    width: 36px;
+    height: 36px;
+    overflow: hidden;
+    border: 0;
+    background: #2b303a;
+    padding: 0;
+   }
+
+   #appBody.home-header-mode #mobileSupportButton,
+   #appBody.home-header-mode #notificationBellButton {
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #f0f2f5;
+    padding: 0;
+   }
+
+   #appBody.home-header-mode #notificationBellButton .mobile-home-message-icon {
+    width: 22px;
+    height: 22px;
+   }
+
+   #appBody.home-header-mode #notificationBellButton .non-home-message-icon {
+    display: none !important;
+   }
+
+   #appBody.home-header-mode #notificationBellButton .mobile-home-message-icon {
+    display: block !important;
+   }
+
+   #appBody.home-header-mode #notificationCount {
+    top: -6px;
+    right: -9px;
+    min-width: 0;
+    border-radius: 999px;
+    background: #f3ba2f;
+    color: #181c24;
+    padding: 2px 4.5px;
+    font-size: 10px;
+    line-height: 1;
    }
 
    #appBody:not(.guest-home-mode).home-header-mode #userHomePage {
@@ -2917,87 +3284,165 @@
     padding-top: 1px;
    }
 
-   #signedInMobileBalance > div > div:first-child {
-    min-width: 0;
-    flex: 1 1 auto;
+   .signed-home-est-total-card {
+    width: 100%;
+    color: #eaecef;
+    background: transparent;
    }
 
-   .signed-home-balance-heading {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #d4d9e1;
-    font-size: 12px;
-   }
-
-   .signed-home-balance-heading button {
+   .signed-home-est-label {
     display: inline-flex;
     align-items: center;
-    color: #d4d9e1;
+    gap: 6px;
+    margin-bottom: 10px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #e4e7ec;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 400;
+    line-height: 1.2;
+    cursor: pointer;
+   }
+
+   .signed-home-est-label svg {
+    width: 13px;
+    height: 13px;
+    stroke: #e4e7ec;
+    stroke-width: 1.8;
+    flex-shrink: 0;
+   }
+
+   .signed-home-est-main-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
    }
 
    #signedHomeBalanceValue {
-    color: #f1f3f6;
-    font-size: clamp(20px, 7vw, 28px);
+    min-width: 0;
+    color: #f0f2f5;
+    font-size: clamp(28px, 9vw, 36px);
     font-weight: 700;
-    line-height: 1.12;
-    letter-spacing: -1.2px;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
    }
 
    #signedHomeAddFundsButton {
     flex: 0 0 auto;
+    height: 43px;
     min-width: 122px;
-    min-height: 46px;
-    border-radius: 8px;
+    border: 0;
+    border-radius: 10px;
     background: #fcd535;
-    color: #1e2329;
+    color: #181a20;
+    padding: 0 22px;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1;
+   }
+
+   #signedHomeFiatValue {
+    margin-bottom: 11px;
+    color: #848e9c;
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 400;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
    }
 
    #signedHomePnl {
-    color: #0ecb81;
-    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: 14.5px;
+    line-height: 1.25;
+    cursor: pointer;
+   }
+
+   #signedHomePnl .signed-home-pnl-label {
+    color: #e4e7ec;
+    border-bottom: 1px dashed #687382;
+    padding-bottom: 2px;
+   }
+
+   #signedHomePnl .signed-home-pnl-value {
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+   }
+
+   #signedHomePnl svg {
+    width: 13px;
+    height: 13px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    flex-shrink: 0;
    }
 
    .signed-home-quick-actions {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px 8px;
-    border-radius: 12px;
-    padding: 4px 0;
+    position: relative;
+    display: block;
+    left: 50%;
+    width: min(100vw, 412px);
+    aspect-ratio: 1080 / 532;
+    margin: 0 auto;
+    padding: 0;
+    transform: translateX(-50%);
+   }
+
+   .signed-home-quick-actions > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
    }
 
    .signed-home-quick-actions button {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    border-radius: 10px;
-    padding: 8px 2px;
-    color: #eaecef;
-    font-size: 10px;
+    position: absolute;
+    z-index: 1;
+    width: 19.5%;
+    height: 39%;
+    border: 0;
+    background: transparent;
+    padding: 0;
+   }
+
+   .signed-home-quick-actions button:nth-of-type(-n + 4) {
+    top: 3.2%;
+   }
+
+   .signed-home-quick-actions button:nth-of-type(n + 5) {
+    top: 53.5%;
+   }
+
+   .signed-home-quick-actions button:nth-of-type(4n + 1) {
+    left: 6%;
+   }
+
+   .signed-home-quick-actions button:nth-of-type(4n + 2) {
+    left: 28.8%;
+   }
+
+   .signed-home-quick-actions button:nth-of-type(4n + 3) {
+    left: 51.6%;
+   }
+
+   .signed-home-quick-actions button:nth-of-type(4n) {
+    left: 74.4%;
    }
 
    .signed-home-quick-actions button:active {
-    background: #29313d;
-   }
-
-   .signed-home-quick-actions button > span:first-child {
-    display: flex;
-    width: 44px;
-    height: 44px;
-    align-items: center;
-    justify-content: center;
-    border-radius: 12px;
-    background: #29313d;
-    color: #eaecef;
-   }
-
-   .signed-home-quick-actions button:last-child > span:first-child,
-   .signed-home-quick-actions button:nth-child(3) > span:first-child {
-    color: #f0b90b;
+    background: transparent;
    }
 
    #signedHomeMarketCard {
@@ -3191,6 +3636,299 @@
  <span data-pull-refresh-label>Pull to refresh</span>
 </div>
 
+
+
+
+ <!-- TOP NAVIGATION HEADER -->
+   <header id="refinedTopNavigation" class="top-bar" aria-label="Binance top navigation">
+
+    <!-- Left Group: Profile Avatar (36px) & Support Headset (22px) -->
+    <div class="left-actions">
+      <!-- Profile Avatar (36x36px circle, #2b303a background) -->
+      <button
+        type="button"
+        class="icon-btn w-[36px] h-[36px] rounded-full overflow-hidden"
+        style="background-color: #2b303a;"
+        aria-label="Profile"
+      >
+        <svg
+          width="36"
+          height="36"
+          viewBox="0 0 38 38"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <defs>
+            <!-- Warm 3D yellow head shading -->
+            <radialGradient id="mascotHeadGrad" cx="46%" cy="42%" r="54%">
+              <stop offset="0%" stop-color="#FFE05B" />
+              <stop offset="55%" stop-color="#F3BA2F" />
+              <stop offset="100%" stop-color="#B07A06" />
+            </radialGradient>
+            <!-- Soft dark shading under chin -->
+            <radialGradient id="chinShadowGrad" cx="50%" cy="20%" r="70%">
+              <stop offset="0%" stop-color="#3A2802" stop-opacity="0.7" />
+              <stop offset="100%" stop-color="#1A1D22" stop-opacity="0" />
+            </radialGradient>
+            <!-- Navy/black cap crown gradient -->
+            <linearGradient id="capCrownGrad" x1="12" y1="6" x2="26" y2="21" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#353E4E" />
+              <stop offset="55%" stop-color="#1F242D" />
+              <stop offset="100%" stop-color="#13161C" />
+            </linearGradient>
+            <!-- Cap brim highlight gradient -->
+            <linearGradient id="capBrimGrad" x1="9" y1="19" x2="29" y2="21" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#3E4757" />
+              <stop offset="50%" stop-color="#1B2029" />
+              <stop offset="100%" stop-color="#0E1116" />
+            </linearGradient>
+            <!-- Subtle warm rim light for shoulders -->
+            <linearGradient id="shirtGrad" x1="19" y1="29" x2="19" y2="38" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#22262E" />
+              <stop offset="100%" stop-color="#111317" />
+            </linearGradient>
+          </defs>
+
+          <!-- Background circle -->
+          <circle cx="19" cy="19" r="19" fill="#2b303a" />
+          <!-- Subtle top-left rim glow -->
+          <circle cx="19" cy="19" r="18.2" stroke="#F3BA2F" stroke-opacity="0.16" stroke-width="1" />
+
+          <!-- Shoulders / torso -->
+          <path d="M9 38C9.8 33.2 13.8 30.2 19 30.2C24.2 30.2 28.2 33.2 29 38H9Z" fill="url(#shirtGrad)" />
+          <!-- Subtle neck -->
+          <rect x="16.4" y="27.2" width="5.2" height="4.8" rx="2.4" fill="#9E6E08" />
+
+          <!-- Small yellow ears on sides -->
+          <ellipse cx="10.2" cy="22.8" rx="2.2" ry="3.1" transform="rotate(-10 10.2 22.8)" fill="#E3AA0A" />
+          <ellipse cx="27.8" cy="22.8" rx="2.2" ry="3.1" transform="rotate(10 27.8 22.8)" fill="#C99207" />
+          <!-- Warm rim dot on left ear -->
+          <ellipse cx="9.6" cy="21.9" rx="0.8" ry="1.3" fill="#FFE678" fill-opacity="0.7" />
+
+          <!-- 3D yellow head -->
+          <circle cx="19" cy="21.8" r="8.2" fill="url(#mascotHeadGrad)" />
+          <!-- Soft chin shadow -->
+          <ellipse cx="19" cy="28.6" rx="5.2" ry="2.2" fill="url(#chinShadowGrad)" />
+          <!-- Subtle warm rim highlight on left cheek -->
+          <path d="M12.2 21.8C12.4 24.4 13.8 26.7 16.1 27.7" stroke="#FFE98A" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.55" />
+
+          <!-- Dark navy/black baseball cap crown -->
+          <path d="M10.8 18.8C10.8 13.2 14.3 9.2 19 9.2C23.7 9.2 27.2 13.2 27.2 18.8H10.8Z" fill="url(#capCrownGrad)" />
+          <!-- Cap button on top -->
+          <ellipse cx="19" cy="9.4" rx="1.5" ry="0.7" fill="#3B4454" />
+          <!-- Subtle cap seam -->
+          <path d="M19 9.4C16.2 12 15.2 15.3 15 18.5" stroke="#363F4E" stroke-width="0.55" stroke-opacity="0.7" />
+          <path d="M19 9.4C21.8 12 22.8 15.3 23 18.5" stroke="#101318" stroke-width="0.55" stroke-opacity="0.7" />
+
+          <!-- Baseball cap curved brim extending slightly left -->
+          <path d="M8.8 19.6C12.5 17.6 21.8 17.1 27.8 18.8C28.4 19 28.4 19.7 27.6 19.8C22.2 19.4 13.5 19.8 9.2 20.8C8.3 21 8.1 20 8.8 19.6Z" fill="url(#capBrimGrad)" />
+          <!-- Cap brim edge warm rim light -->
+          <path d="M9.4 19.6C13.8 18.1 20.4 17.9 25.2 18.4" stroke="#F5C93D" stroke-width="0.55" stroke-linecap="round" stroke-opacity="0.35" />
+
+          <!-- Tiny yellow Binance diamond emblem on the front of the cap -->
+          <g fill="#F3BA2F" transform="translate(19 14.3) scale(0.9)">
+            <polygon points="0,-3.2 3.2,0 0,3.2 -3.2,0" fill="#1F242D" />
+            <polygon points="0,-2.6 1.7,-0.9 0.9,-0.1 0,-1 -0.9,-0.1 -1.7,-0.9" />
+            <polygon points="0,2.6 -1.7,0.9 -0.9,0.1 0,1 0.9,0.1 1.7,0.9" />
+            <polygon points="0,-0.65 0.65,0 0,0.65 -0.65,0" />
+            <polygon points="-2.5,0 -1.85,-0.65 -1.2,0 -1.85,0.65" />
+            <polygon points="2.5,0 1.85,-0.65 1.2,0 1.85,0.65" />
+          </g>
+        </svg>
+      </button>
+
+      <!-- Support Headset Icon (22x22px crisp white #f0f2f5 outline SVG) -->
+      <button
+        type="button"
+        class="icon-btn w-[22px] h-[22px]"
+        aria-label="Customer Support"
+      >
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 26 26"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <!-- Curved top headband -->
+          <path
+            d="M5.5 13.5V12C5.5 7.85786 8.85786 4.5 13 4.5C17.1421 4.5 20.5 7.85786 20.5 12V13.5"
+            stroke="#f0f2f5"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <!-- Left rounded rectangular earcup -->
+          <rect
+            x="4"
+            y="12.5"
+            width="4.2"
+            height="6.8"
+            rx="2"
+            stroke="#f0f2f5"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          />
+          <!-- Right rounded rectangular earcup -->
+          <rect
+            x="17.8"
+            y="12.5"
+            width="4.2"
+            height="6.8"
+            rx="2"
+            stroke="#f0f2f5"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          />
+          <!-- Short curved microphone boom pointing toward bottom center -->
+          <path
+            d="M19.9 19.3C19.9 21.1 18.4 22.3 16.5 22.3H14"
+            stroke="#f0f2f5"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Center Segmented Toggle Switch -->
+    <div class="segmented-switch" role="tablist" aria-label="Binance or Wallet mode">
+      <button
+        type="button" onclick="openUserHome(); setPreviewNavTab(this)"
+        class="segmented-tab active focus:outline-none"
+        role="tab"
+        aria-selected="true"
+      >
+        Binance
+      </button>
+      <button
+        type="button" onclick="openMobileAssets(); setPreviewNavTab(this)"
+        class="segmented-tab focus:outline-none"
+        role="tab"
+        aria-selected="false"
+      >
+        Wallet
+      </button>
+    </div>
+
+    <!-- Right Group: Pay / Hand-with-coin (22px) & Messages (22px) with 99+ badge -->
+    <div class="right-actions">
+      <!-- Pay / Hand-with-coin Icon (22x22px crisp white #f0f2f5 outline SVG) -->
+      <button
+        type="button"
+        class="icon-btn w-[22px] h-[22px]"
+        aria-label="Pay"
+      >
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 26 26"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <!-- Upper-right circle coin -->
+          <circle
+            cx="17.2"
+            cy="9.2"
+            r="4.7"
+            stroke="#f0f2f5"
+            stroke-width="2.2"
+          />
+          <!-- Small 4-point diamond inside the coin -->
+          <path
+            d="M17.2 7.2L19.2 9.2L17.2 11.2L15.2 9.2L17.2 7.2Z"
+            fill="#f0f2f5"
+          />
+          <!-- Open hand palm curving upward at bottom-left cradling the coin -->
+          <path
+            d="M3.5 16.4L7.2 13.8C8.3 13 9.7 12.9 10.9 13.5L13.1 14.6C13.9 15 14.2 16 13.8 16.8C13.4 17.5 12.6 17.9 11.8 17.7L9.8 17.2"
+            stroke="#f0f2f5"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M3.5 21.5H12.5C13.8 21.5 15 21 15.9 20.1L20.4 15.6"
+            stroke="#f0f2f5"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+
+      <!-- Messages / Chat Bubble Icon (22x22px) with 99+ Gold Badge -->
+      <button
+        type="button"
+        class="icon-btn w-[22px] h-[22px]"
+        aria-label="Messages, 99 plus unread"
+      >
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 26 26"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <!-- Rectangular speech bubble with rounded corners & bottom-left triangular tail -->
+          <path
+            d="M4.5 7.5C4.5 6.39543 5.39543 5.5 6.5 5.5H19.5C20.6046 5.5 21.5 6.39543 21.5 7.5V16.5C21.5 17.6046 20.6046 18.5 19.5 18.5H10.2L6.2 21.6V18.5H6.5C5.39543 18.5 4.5 17.6046 4.5 16.5V7.5Z"
+            stroke="#f0f2f5"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <!-- Two horizontal message lines inside -->
+          <line
+            x1="8.8"
+            y1="10.6"
+            x2="17.2"
+            y2="10.6"
+            stroke="#f0f2f5"
+            stroke-width="2.2"
+            stroke-linecap="round"
+          />
+          <line
+            x1="8.8"
+            y1="14.4"
+            x2="14.8"
+            y2="14.4"
+            stroke="#f0f2f5"
+            stroke-width="2.2"
+            stroke-linecap="round"
+          />
+        </svg>
+
+        <!-- Bright gold 99+ pill badge overlapping top-right corner -->
+        <span class="unread-badge">99+</span>
+      </button>
+    </div>
+  </header>
+
+ <script>
+  function setRefinedNavTab(button) {
+   document.querySelectorAll('.refined-tab').forEach((tab) => {
+    tab.classList.remove('active');
+    tab.setAttribute('aria-selected', 'false');
+   });
+   button.classList.add('active');
+   button.setAttribute('aria-selected', 'true');
+  }
+   function setPreviewNavTab(button) {
+    document.querySelectorAll('#refinedTopNavigation .segmented-tab').forEach((tab) => {
+     tab.classList.remove('active');
+     tab.setAttribute('aria-selected', 'false');
+    });
+    button.classList.add('active');
+    button.setAttribute('aria-selected', 'true');
+   }
+ </script>
+
  <!-- TOP NAVIGATION HEADER -->
  <header class="relative h-14 bg-binanceCard border-b border-binanceBorder flex items-center justify-between px-4 z-20 shrink-0">
   <div class="flex items-center space-x-6">
@@ -3247,7 +3985,7 @@
       </div>
      </div>
      <div id="headerGuestContent" class="hidden border-t border-binanceBorder p-4">
-      <div class="mb-1 text-sm font-semibold text-white">Welcome to Exchange</div>
+      <div class="mb-1 text-sm font-semibold text-white">Welcome to Binance</div>
       <p class="mb-4 text-[11px] leading-relaxed text-binanceMuted">Sign in or create an account to manage your assets and personalize your experience.</p>
       <div class="grid grid-cols-2 gap-2">
        <button type="button" role="menuitem" onclick="runHeaderAccountAction('signin')" class="min-h-10 rounded-lg border border-binanceBorder bg-binanceHover px-3 text-[11px] font-semibold text-white transition hover:border-binanceYellow/50">Log in</button>
@@ -3309,13 +4047,13 @@
   <!-- Wallet Balance & Actions -->
   <div id="headerAccountActions" class="flex items-center space-x-3">
    <div id="signedHomeProductSwitch" class="hidden" role="group" aria-label="Product">
-    <button type="button" aria-current="page" onclick="openUserHome()">Exchange</button>
+    <button type="button" aria-current="page" onclick="openUserHome()">Binance</button>
     <button type="button" aria-current="false" onclick="openMobileAssets()">Wallet</button>
    </div>
    <button id="signedHomeEarnAction" type="button" onclick="openHomeAction('earn')" aria-label="Earn" title="Earn" class="hidden">
     <i data-lucide="hand-coins" class="h-6 w-6"></i>
    </button>
-   <button id="installAppButton" type="button" onclick="installExchangeApp()" aria-label="Install Exchange app" title="Install Exchange app" class="flex h-8 items-center gap-1.5 rounded-md border border-binanceYellow/30 bg-binanceYellow/10 px-2.5 text-[10px] font-semibold text-binanceYellow transition hover:border-binanceYellow hover:bg-binanceYellow/15">
+   <button id="installAppButton" type="button" onclick="installExchangeApp()" aria-label="Install Binance app" title="Install Binance app" class="flex h-8 items-center gap-1.5 rounded-md border border-binanceYellow/30 bg-binanceYellow/10 px-2.5 text-[10px] font-semibold text-binanceYellow transition hover:border-binanceYellow hover:bg-binanceYellow/15">
     <i data-lucide="download" class="h-3.5 w-3.5"></i><span id="installAppButtonLabel">Install</span>
    </button>
    <div id="mobileHeaderActions" class="flex items-center gap-2 md:hidden">
@@ -3833,7 +4571,7 @@
  </main>
 
  <section id="userHomePage" data-pull-to-refresh class="hidden min-h-0 flex-1 overflow-y-auto bg-binanceBg p-4 pb-24 md:p-6" aria-label="Home">
-   <section id="signedInMobileDashboard" class="hidden" aria-label="Exchange home">
+   <section id="signedInMobileDashboard" class="hidden" aria-label="Binance home">
     <form onsubmit="openHomeMarketSearch(event)">
      <label for="signedInMobileSearch" class="flex min-w-0 flex-1 items-center gap-2 text-binanceMuted">
       <i data-lucide="search" class="h-5 w-5 shrink-0"></i>
@@ -3843,33 +4581,39 @@
     </form>
 
     <section id="signedInMobileBalance" aria-label="Total balance">
-     <div class="flex items-center justify-between gap-3">
-      <div>
-       <div class="signed-home-balance-heading">
-        <span>Total Balance (USDT)</span>
-        <button type="button" onclick="toggleHomeBalanceVisibility()" aria-label="Hide or show wallet values"><i id="signedHomeBalanceVisibilityIcon" data-lucide="chevron-up" class="h-4 w-4"></i></button>
+      <div class="signed-home-est-total-card">
+       <button class="signed-home-est-label" type="button" onclick="toggleHomeBalanceVisibility()" aria-label="Hide or show wallet values">
+        <span>Est. Total Value (BTC)</span>
+        <i id="signedHomeBalanceVisibilityIcon" data-lucide="chevron-up" aria-hidden="true"></i>
+       </button>
+       <div class="signed-home-est-main-row">
+        <div id="signedHomeBalanceValue">—</div>
+        <button id="signedHomeAddFundsButton" type="button" onclick="openAddFundsPage()">Add Funds</button>
        </div>
-       <div id="signedHomeBalanceValue">—</div>
-       <div id="signedHomePnl">Today's PNL <span>—</span><i data-lucide="chevron-down" class="ml-1 inline-block h-3.5 w-3.5"></i></div>
+       <div id="signedHomeFiatValue">≈ —</div>
+       <button id="signedHomePnl" type="button" aria-label="Today's PNL">
+        <span class="signed-home-pnl-label">Today's PNL</span>
+        <span class="signed-home-pnl-value">—</span>
+        <i data-lucide="chevron-down" aria-hidden="true"></i>
+       </button>
       </div>
-      <button id="signedHomeAddFundsButton" type="button" onclick="openAddFundsPage()">Add Funds</button>
-     </div>
-    </section>
-
+     </section>
     <nav class="signed-home-quick-actions" aria-label="Quick actions">
-     <button type="button" onclick="openHomeAction('referral')"><span><i data-lucide="user-round-plus" class="h-5 w-5"></i></span><span>Referral</span></button>
-     <button type="button" onclick="openHomeAction('earn')"><span><i data-lucide="piggy-bank" class="h-5 w-5"></i></span><span>Earn</span></button>
-     <button type="button" onclick="openMobileMarkets()"><span><i data-lucide="grid-2x2" class="h-5 w-5"></i></span><span>Discover</span></button>
-     <button type="button" onclick="openHomeAction('orders')"><span><i data-lucide="notebook-tabs" class="h-5 w-5"></i></span><span>Orders</span></button>
-     <button type="button" onclick="openConvertPage()"><span><i data-lucide="arrow-left-right" class="h-5 w-5"></i></span><span>Convert</span></button>
-     <button type="button" onclick="notify('Pay is not available in this view.')"><span><i data-lucide="hand-coins" class="h-5 w-5"></i></span><span>Pay</span></button>
-     <button type="button" onclick="openMobileMarkets()"><span><i data-lucide="ellipsis" class="h-5 w-5"></i></span><span>More</span></button>
+     <img src="./home-menu-grid.svg" alt="" aria-hidden="true">
+     <button type="button" aria-label="Referral" onclick="openHomeAction('referral')"></button>
+     <button type="button" aria-label="Earn" onclick="openHomeAction('earn')"></button>
+     <button type="button" aria-label="Orders" onclick="openHomeAction('orders')"></button>
+     <button type="button" aria-label="Sell to Fiat" onclick="openHomeAction('sell')"></button>
+     <button type="button" aria-label="P2P" onclick="openP2PPage()"></button>
+     <button type="button" aria-label="Convert" onclick="openConvertPage()"></button>
+     <button type="button" aria-label="Pay" onclick="notify('Pay is not available in this view.')"></button>
+     <button type="button" aria-label="More" onclick="openMobileMarkets()"></button>
     </nav>
 
     <section id="signedHomeMarketCard" aria-label="Market prices">
      <nav id="signedHomeMarketCategories" role="tablist" aria-label="Market categories">
       <button type="button" data-home-category="favorites" aria-selected="false" onclick="setHomeMarketCategory('favorites')">Favorites</button>
-      <button type="button" data-home-category="hot" aria-selected="true" onclick="setHomeMarketCategory('hot')">Hot</button>
+      <button type="button" data-home-category="hot" aria-selected="true" onclick="setHomeMarketCategory('hot')">HOT</button>
       <button type="button" data-home-category="alpha" aria-selected="false" onclick="setHomeMarketCategory('alpha')">Alpha</button>
       <button type="button" data-home-category="new" aria-selected="false" onclick="setHomeMarketCategory('new')">New</button>
       <button type="button" data-home-category="gainers" aria-selected="false" onclick="setHomeMarketCategory('gainers')">Gainers</button>
@@ -3938,7 +4682,7 @@
     </div>
     <div class="mt-3 flex items-center gap-4 overflow-x-auto border-b border-binanceBorder text-[13px]" role="tablist" aria-label="Guest market categories">
      <button type="button" data-home-category="favorites" onclick="setHomeMarketCategory('favorites')" class="shrink-0 border-b-2 border-transparent py-2 text-binanceMuted">Favorites</button>
-     <button type="button" data-home-category="hot" onclick="setHomeMarketCategory('hot')" class="shrink-0 border-b-2 border-binanceYellow py-2 font-semibold text-white">Hot</button>
+     <button type="button" data-home-category="hot" onclick="setHomeMarketCategory('hot')" class="shrink-0 border-b-2 border-binanceYellow py-2 font-semibold text-white">HOT</button>
      <button type="button" data-home-category="tradfi" onclick="setHomeMarketCategory('tradfi')" class="shrink-0 border-b-2 border-transparent py-2 text-binanceMuted">TradFi</button>
      <button type="button" data-home-category="alpha" onclick="setHomeMarketCategory('alpha')" class="shrink-0 border-b-2 border-transparent py-2 text-binanceMuted">Alpha</button>
      <button type="button" data-home-category="new" onclick="setHomeMarketCategory('new')" class="shrink-0 border-b-2 border-transparent py-2 text-binanceMuted">New</button>
@@ -4139,7 +4883,7 @@
      <div class="border-b border-binanceBorder px-3 pb-2 md:hidden">
       <div class="flex gap-5 overflow-x-auto whitespace-nowrap" role="tablist" aria-label="Market categories">
        <button type="button" data-home-category="favorites" onclick="setHomeMarketCategory('favorites')" class="border-b-2 border-transparent py-2 text-[11px] font-medium text-binanceMuted">Favorites</button>
-       <button type="button" data-home-category="hot" onclick="setHomeMarketCategory('hot')" class="border-b-2 border-binanceYellow py-2 text-[11px] font-semibold text-white">Hot</button>
+       <button type="button" data-home-category="hot" onclick="setHomeMarketCategory('hot')" class="border-b-2 border-binanceYellow py-2 text-[11px] font-semibold text-white">HOT</button>
        <button type="button" data-home-category="tradfi" onclick="setHomeMarketCategory('tradfi')" class="border-b-2 border-transparent py-2 text-[11px] font-medium text-binanceMuted">TradFi</button>
        <button type="button" data-home-category="alpha" onclick="setHomeMarketCategory('alpha')" class="border-b-2 border-transparent py-2 text-[11px] font-medium text-binanceMuted">Alpha</button>
        <button type="button" data-home-category="new" onclick="setHomeMarketCategory('new')" class="border-b-2 border-transparent py-2 text-[11px] font-medium text-binanceMuted">New</button>
@@ -4355,7 +5099,14 @@
   </div>
  </section>
 
- <section id="assetsPage" data-pull-to-refresh class="hidden min-h-0 flex-1 overflow-y-auto bg-binanceBg p-0 pb-24 md:p-6" aria-labelledby="assetsPageTitle">
+ <section id="assetsPage" data-pull-to-refresh class="overview-live-assets hidden min-h-0 flex-1 overflow-y-auto bg-binanceBg p-0 pb-24 md:p-6" aria-labelledby="assetsPageTitle">
+  <nav class="assets-section-tabs" aria-label="Assets sections">
+   <button type="button" data-assets-section="overview" onclick="setAssetsSection('overview')">Overview</button>
+   <button type="button" data-assets-section="funding" onclick="setAssetsSection('funding')">Funding</button>
+   <button type="button" data-assets-section="spot" onclick="setAssetsSection('spot')">Spot</button>
+   <button type="button" data-assets-section="futures" onclick="setAssetsSection('futures')">Futures</button>
+  </nav>
+  <iframe id="assetsOverviewLiveFrame" src="./wallet-overview.html" title="Wallet overview"></iframe>
   <section id="guestAssetsContent" class="hidden mx-auto min-h-[65vh] max-w-md px-6 py-10 md:py-12" aria-labelledby="guestAssetsTitle">
    <div class="mx-auto w-full max-w-[372px]">
     <h1 id="guestAssetsTitle" class="mb-8 text-[32px] font-semibold leading-tight text-binanceText">Log in</h1>
@@ -5415,8 +6166,8 @@
 
  <div id="authModal" class="fixed inset-0 bg-black/80 flex items-center justify-center hidden z-[60] p-4" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
   <div class="auth-modal-shell">
-   <aside class="auth-modal-aside" aria-label="Exchange account benefits">
-    <img class="auth-modal-brand" src="./idGOzgQxaB_1791706713499.png" alt="Exchange">
+   <aside class="auth-modal-aside" aria-label="Binance account benefits">
+    <img class="auth-modal-brand" src="./idGOzgQxaB_1791706713499.png" alt="Binance">
     <div class="auth-modal-aside-copy">
      <div class="auth-modal-aside-eyebrow">Your account, all in one place</div>
      <h2 class="auth-modal-aside-title">Make more of your exchange.</h2>
@@ -5519,7 +6270,7 @@
       <i data-lucide="shield-check" class="w-5 h-5 text-binanceYellow"></i>
       <h3 class="text-xl font-bold text-white">Admin Control Panel</h3>
      </div>
-     <p id="adminPanelSubtitle" class="text-xs text-binanceMuted mt-1">Exchange management dashboard</p>
+     <p id="adminPanelSubtitle" class="text-xs text-binanceMuted mt-1">Binance management dashboard</p>
     </div>
     <div class="flex items-center gap-3">
      <span id="adminUserBadge" class="hidden rounded border border-binanceBorder bg-binanceBg px-2 py-1 text-[10px] text-binanceYellow">Signed in</span>
@@ -5882,8 +6633,8 @@
     <div class="flex min-w-0 items-center gap-3">
      <img src="/app-icon-192.png" alt="" class="h-12 w-12 shrink-0 rounded-xl border border-binanceBorder bg-binanceBg">
      <div class="min-w-0">
-      <p class="text-[9px] font-bold uppercase tracking-[0.18em] text-binanceYellow">Exchange app</p>
-      <h2 id="installHelpTitle" class="mt-1 text-lg font-bold leading-tight text-white">Get the Exchange app</h2>
+      <p class="text-[9px] font-bold uppercase tracking-[0.18em] text-binanceYellow">Binance app</p>
+      <h2 id="installHelpTitle" class="mt-1 text-lg font-bold leading-tight text-white">Get the Binance app</h2>
       <p id="installHelpSubtitle" class="mt-1 text-[11px] leading-relaxed text-binanceMuted">Quick access from your Home Screen.</p>
      </div>
     </div>
@@ -5902,7 +6653,7 @@
    </section>
    <div class="space-y-2">
     <button id="installPromptButton" type="button" onclick="installExchangeApp()" class="hidden w-full rounded-lg bg-binanceYellow px-4 py-3 text-xs font-bold text-binanceBg transition hover:bg-binanceYellowHover">Install app</button>
-    <a id="androidApkDownloadButton" href="/exchange-android.apk" download="Exchange.apk" class="hidden w-full rounded-lg bg-binanceYellow px-4 py-3 text-center text-xs font-bold text-binanceBg transition hover:bg-binanceYellowHover">Download Android app</a>
+    <a id="androidApkDownloadButton" href="/exchange-android.apk" download="Binance.apk" class="hidden w-full rounded-lg bg-binanceYellow px-4 py-3 text-center text-xs font-bold text-binanceBg transition hover:bg-binanceYellowHover">Download Android app</a>
     <p id="androidApkStatus" class="hidden rounded-lg border border-binanceBorder bg-binanceBg px-3 py-2.5 text-center text-[10px] leading-relaxed text-binanceMuted" role="status" aria-live="polite"></p>
     <button id="copyLinkForSafariButton" type="button" onclick="copyLinkForSafari()" class="hidden w-full rounded-lg border border-binanceBorder px-4 py-3 text-xs font-semibold text-white transition hover:bg-binanceHover">Copy link to open in Safari</button>
     <button type="button" onclick="closeModal('installHelpModal')" class="w-full rounded-lg border border-binanceBorder px-4 py-3 text-xs font-semibold text-binanceMuted transition hover:bg-binanceHover hover:text-white">Done</button>
@@ -5973,8 +6724,22 @@
  </div>
 
  <nav id="mobileBottomNav" aria-label="Main navigation" class="mobile-bottom-nav fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-binanceBorder bg-binanceCard/95 px-1 pt-1 backdrop-blur md:hidden">
+  <img class="mobile-bottom-nav-art" src="./mobile-bottom-nav.svg?v=6" alt="" aria-hidden="true">
+  <img class="mobile-nav-active-highlight mobile-nav-markets-active" src="./mobile-nav-markets-active.svg?v=6" alt="" aria-hidden="true">
+  <img class="mobile-nav-active-highlight mobile-nav-trade-active" src="./mobile-nav-trade-active.svg?v=6" alt="" aria-hidden="true">
+  <img class="mobile-nav-active-highlight mobile-nav-futures-active" src="./mobile-nav-futures-active.svg?v=6" alt="" aria-hidden="true">
+  <img class="mobile-nav-active-highlight mobile-nav-assets-active" src="./mobile-nav-assets-active.svg?v=6" alt="" aria-hidden="true">
   <button type="button" data-mobile-nav="home" onclick="openUserHome()" aria-label="Home" class="flex min-h-12 flex-col items-center justify-center gap-1 rounded-t text-binanceMuted" aria-current="false">
-   <i data-lucide="house" class="h-4 w-4"></i><span class="text-[9px] font-medium">Home</span>
+   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Binance Logo" class="h-6 w-6 shrink-0">
+    <rect width="512" height="512" fill="transparent"/>
+    <g fill="currentColor">
+     <polygon points="256,208.58 303.42,256 256,303.42 208.58,256"/>
+     <polygon points="93.42,208.58 140.84,256 93.42,303.42 46,256"/>
+     <polygon points="418.58,208.58 466,256 418.58,303.42 371.16,256"/>
+     <polygon points="256,46 397.42,187.42 350,234.84 256,140.84 162,234.84 114.58,187.42"/>
+     <polygon points="256,466 114.58,324.58 162,277.16 256,371.16 350,277.16 397.42,324.58"/>
+    </g>
+   </svg><span class="text-[9px] font-medium">Home</span>
   </button>
   <button type="button" data-mobile-nav="markets" onclick="openMobileMarkets(event)" aria-label="Markets" class="flex min-h-12 flex-col items-center justify-center gap-1 rounded-t text-binanceMuted" aria-current="false">
    <i data-lucide="chart-no-axes-column-increasing" class="h-4 w-4"></i><span class="text-[9px] font-medium">Markets</span>
@@ -6183,6 +6948,7 @@
    price: 0,
    volume: '—'
   }));
+  const TOP_CRYPTO_MARKET_CAP_ASSETS = ['BTC', 'ETH', 'XRP', 'BNB', 'SOL'];
   const LIVE_MARKET_ASSETS = new Set(CRYPTO_MARKET_CATALOG.map(({ asset }) => asset));
   const SPOT_MARKET_BY_SYMBOL = new Map();
   const TRADFI_BINANCE_SYMBOLS = {
@@ -6343,27 +7109,37 @@
    const user = state.currentUser;
     const isAdmin = state.admin.loggedIn;
     const hasSession = Boolean(user || isAdmin);
-   document.getElementById('headerAccountIdentity').classList.toggle('hidden', !hasSession);
-   document.getElementById('headerAccountSettings').classList.toggle('hidden', !hasSession);
-   document.getElementById('headerAccountQuickAccess').classList.toggle('hidden', !hasSession);
-   document.getElementById('headerGuestContent').classList.toggle('hidden', hasSession);
+   ['headerAccountIdentity', 'headerAccountSettings', 'headerAccountQuickAccess', 'headerGuestContent'].forEach((id) => {
+    const element = document.getElementById(id);
+    if (element) element.classList.toggle('hidden', id === 'headerGuestContent'? hasSession: !hasSession);
+   });
    const name = user? (user.fullName || user.username || 'Trader').trim(): isAdmin? 'Administrator': 'Guest account';
-   document.getElementById('headerAccountName').textContent = name;
-    document.getElementById('headerAccountUsername').textContent = user? `@${user.username}`: isAdmin? `@${state.admin.username}`: 'Sign in to access your account';
+   const accountName = document.getElementById('headerAccountName');
+   if (accountName) accountName.textContent = name;
+   const accountUsername = document.getElementById('headerAccountUsername');
+   if (accountUsername) accountUsername.textContent = user? `@${user.username}`: isAdmin? `@${state.admin.username}`: 'Sign in to access your account';
    const initial = name.charAt(0).toUpperCase() || 'G';
-   document.getElementById('headerAccountAvatar').textContent = initial;
-   document.getElementById('mobileHeaderAvatar').textContent = initial;
-    document.getElementById('headerAccountSignOut').classList.toggle('hidden', !hasSession);
-    document.getElementById('headerAccountSignIn').classList.add('hidden');
-    document.getElementById('headerAccountSignOut').classList.toggle('flex', hasSession);
-    document.getElementById('headerAccountSignIn').classList.remove('flex');
+   const accountAvatar = document.getElementById('headerAccountAvatar');
+   if (accountAvatar) accountAvatar.textContent = initial;
+   const mobileAvatar = document.getElementById('mobileHeaderAvatar');
+   if (mobileAvatar) mobileAvatar.textContent = initial;
+   const signOut = document.getElementById('headerAccountSignOut');
+   const signIn = document.getElementById('headerAccountSignIn');
+   if (signOut) {
+    signOut.classList.toggle('hidden', !hasSession);
+    signOut.classList.toggle('flex', hasSession);
+   }
+   if (signIn) {
+    signIn.classList.add('hidden');
+    signIn.classList.remove('flex');
+   }
    const walletValue = document.getElementById('headerAccountBalance');
    const balanceIcon = document.getElementById('headerAccountBalanceIcon');
    const total = user && Array.isArray(state.assets)
     ? state.assets.reduce((sum, balance) => sum + Number(balance.total || 0) * (balance.asset === 'USDT'? 1: demoMarketPrice(balance.asset)), 0)
     : null;
-   walletValue.textContent = total === null? '—': state.homeBalancesVisible? formatMoney(total): '••••••';
-   balanceIcon.setAttribute('data-lucide', state.homeBalancesVisible? 'eye': 'eye-off');
+  if (walletValue) walletValue.textContent = total === null? '—': state.homeBalancesVisible? formatMoney(total): '••••••';
+  if (balanceIcon) balanceIcon.setAttribute('data-lucide', state.homeBalancesVisible? 'eye': 'eye-off');
    if (window.lucide) window.lucide.createIcons();
   }
 
@@ -6791,8 +7567,8 @@
     return;
    }
    const shareData = {
-    title: 'Exchange profile',
-    text: `Connect with ${username} on the exchange.`,
+    title: 'Binance profile',
+    text: `Connect with ${username} on Binance.`,
     url: window.location.href
    };
    if (navigator.share) {
@@ -6995,8 +7771,11 @@
   }
 
   function setMobileBottomNavActive(activeTab) {
+   const mobileBottomNav = document.getElementById('mobileBottomNav');
+   if (mobileBottomNav) mobileBottomNav.dataset.activeTab = activeTab;
    document.querySelectorAll('[data-mobile-nav]').forEach((button) => {
     const active = button.dataset.mobileNav === activeTab;
+    if (button.dataset.mobileNav === 'assets') button.setAttribute('aria-label', 'Assets');
     button.classList.toggle('text-binanceYellow', active);
     button.classList.toggle('border-t-2', active);
     button.classList.toggle('border-binanceYellow', active);
@@ -7119,13 +7898,100 @@
    saveDemoState();
   }
 
+  function getAssetsOverviewSnapshot() {
+   const user = state.currentUser
+    ? state.users.find((entry) => entry.username === state.currentUser.username) || state.currentUser
+    : null;
+   const portfolioBalances = (user? [...(user.wallet || []), ...(user.fundingWallet || [])]: []).reduce((merged, balance) => {
+    const existing = merged.find((item) => item.asset === balance.asset);
+    if (existing) {
+     existing.total += Number(balance.total || 0);
+    } else {
+     merged.push({...balance, total: Number(balance.total || 0) });
+    }
+    return merged;
+   }, []);
+   const priceFor = (asset) => asset === 'USDT'? 1: demoMarketPrice(asset);
+   const valuedAssets = portfolioBalances.map((balance) => ({
+    ...balance,
+    estimatedValue: Number(balance.total || 0) * priceFor(balance.asset)
+   }));
+   const portfolioValue = valuedAssets.reduce((total, balance) => total + balance.estimatedValue, 0);
+   const portfolioChange = portfolioValue > 0
+    ? valuedAssets.reduce((total, balance) => total + balance.estimatedValue * (Number(state.marketQuoteChanges[balance.asset]) || 0) / 100, 0)
+    : 0;
+   const portfolioChangePercent = portfolioValue > 0? portfolioChange / portfolioValue * 100: 0;
+   const visible = state.homeBalancesVisible;
+   const btcPrice = Math.max(priceFor('BTC'), 1);
+   const signedHomeMoney = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+   });
+
+   return {
+    visible,
+    totalBtc: portfolioValue / btcPrice,
+    totalValue: portfolioValue,
+    fiatText: visible? `≈${formatMoney(portfolioValue)}`: '≈••••••',
+    pnlText: visible
+     ? `${portfolioChange >= 0? '+': '−'}${signedHomeMoney.format(Math.abs(portfolioChange))} (${portfolioChangePercent >= 0? '+': ''}${portfolioChangePercent.toFixed(2)}%)`
+     : '••••••',
+    dailyChange: portfolioChange,
+    assets: valuedAssets
+     .filter((balance) => Number(balance.total || 0) > 0)
+     .sort((left, right) => right.estimatedValue - left.estimatedValue)
+     .map((balance) => ({
+      asset: String(balance.asset || '').toUpperCase(),
+      total: Number(balance.total || 0),
+      valueBtc: balance.estimatedValue / btcPrice,
+      fiatText: formatMoney(balance.estimatedValue)
+     }))
+   };
+  }
+
   function setAssetsSection(section) {
    if (!['overview', 'spot', 'funding', 'futures'].includes(section)) return;
    state.assetsSection = section;
+   document.querySelectorAll('.assets-section-tabs [data-assets-section]').forEach((button) => {
+    const active = button.dataset.assetsSection === section;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-current', active? 'page': 'false');
+   });
+   const frame = document.getElementById('assetsOverviewLiveFrame');
+   const guestContent = document.getElementById('guestAssetsContent');
+   const mobileContent = document.getElementById('assetsMobileContent');
+   const desktopContent = document.getElementById('assetsDesktopContent');
+   if (frame) {
+    frame.hidden = section !== 'overview';
+    frame.style.display = section === 'overview'? 'block': 'none';
+   }
+   if (section === 'overview') {
+    [guestContent, mobileContent, desktopContent].forEach((element) => element?.classList.add('hidden'));
+   } else {
+    if (guestContent) guestContent.classList.toggle('hidden', !!state.currentUser);
+    if (mobileContent) mobileContent.classList.remove('hidden');
+    if (desktopContent) desktopContent.classList.remove('hidden');
+   }
    updateTradeHeader();
    renderAssetsPage();
    saveDemoState();
   }
+
+   (function initAssetsOverviewFrame() {
+    const frame = document.getElementById('assetsOverviewLiveFrame');
+    if (!frame) return;
+    frame.addEventListener('load', () => {
+     try {
+      const frameDocument = frame.contentDocument;
+      const tabs = frameDocument?.querySelector('.tabs');
+      if (tabs) tabs.style.display = 'none';
+     } catch (error) {
+      console.debug('Wallet overview tabs could not be hidden.', error);
+     }
+    });
+   })();
 
   function setAssetsFuturesMarket(market) {
    if (!['usd-m', 'coin-m'].includes(market)) return;
@@ -7974,6 +8840,31 @@
   }
 
   function renderAssetsPage() {
+   document.querySelectorAll('.assets-section-tabs [data-assets-section]').forEach((button) => {
+    const active = button.dataset.assetsSection === state.assetsSection;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-current', active? 'page': 'false');
+   });
+   const frame = document.getElementById('assetsOverviewLiveFrame');
+   const guestContent = document.getElementById('guestAssetsContent');
+   const mobileContent = document.getElementById('assetsMobileContent');
+   const desktopContent = document.getElementById('assetsDesktopContent');
+   if (frame) {
+    frame.hidden = state.assetsSection !== 'overview';
+    frame.style.display = state.assetsSection === 'overview'? 'block': 'none';
+   }
+   if (state.assetsSection === 'overview') {
+    [guestContent, mobileContent, desktopContent].forEach((element) => element?.classList.add('hidden'));
+   } else {
+    if (guestContent) guestContent.classList.toggle('hidden', !!state.currentUser);
+    if (window.matchMedia('(min-width: 768px)').matches) {
+     desktopContent?.classList.remove('hidden');
+     mobileContent?.classList.add('hidden');
+    } else {
+     mobileContent?.classList.remove('hidden');
+     desktopContent?.classList.add('hidden');
+    }
+   }
    const balances = state.assets;
    const balancesByAsset = new Map(balances.map((balance) => [balance.asset, balance]));
    const supportedSpotAssets = [...new Set(['BTC', 'ETH', 'USDT', ...CRYPTO_MARKET_CATALOG.map(({ asset }) => asset)])];
@@ -8449,8 +9340,8 @@
 
   async function shareExchangeInvite() {
    const shareData = {
-    title: 'Join me on Exchange',
-    text: 'Explore crypto and markets on Exchange.',
+    title: 'Join me on Binance',
+    text: 'Explore crypto and markets on Binance.',
     url: `${window.location.origin}/`
    };
    if (navigator.share) {
@@ -8458,7 +9349,7 @@
      await navigator.share(shareData);
     } catch (error) {
      if (error.name !== 'AbortError') {
-      console.error('Could not share the Exchange invite link.', error);
+      console.error('Could not share the Binance invite link.', error);
       notify('Could not share the invite link');
      }
     }
@@ -8470,9 +9361,9 @@
    }
    try {
     await navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`);
-    notify('Exchange invite link copied');
+    notify('Binance invite link copied');
    } catch (error) {
-    console.error('Could not copy the Exchange invite link.', error);
+    console.error('Could not copy the Binance invite link.', error);
     notify('Could not copy the invite link');
    }
   }
@@ -8521,14 +9412,9 @@
     if (state.homeMarketCategory === 'favorites') {
      rows = rows.filter((market) => state.favoritePairs.includes(`${market.asset}USDT`));
     } else if (state.homeMarketCategory === 'hot') {
-     if (state.currentUser && state.activePage === 'home' && window.matchMedia('(max-width: 767px)').matches) {
-      const featuredAssets = ['BNB', 'BTC', 'ETH', 'SOL', 'XRP'];
-      rows = featuredAssets.map((asset) => rows.find((market) => market.asset === asset)).filter(Boolean);
-     } else {
-      rows = rows.some((market) => Number.isFinite(market.change))
-       ? [...rows].filter((market) => Number.isFinite(market.change) && market.change > 0).sort((left, right) => right.change - left.change).slice(0, 5)
-       : rows.slice(0, 5);
-     }
+     rows = TOP_CRYPTO_MARKET_CAP_ASSETS
+      .map((asset) => rows.find((market) => market.asset === asset))
+      .filter(Boolean);
     } else if (state.homeMarketCategory === 'gainers') {
      rows = rows.some((market) => Number.isFinite(market.change))
       ? [...rows].filter((market) => Number.isFinite(market.change) && market.change > 0).sort((left, right) => right.change - left.change).slice(0, 5)
@@ -8591,7 +9477,7 @@
      <button type="button" onclick="${openMarket}" class="grid w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 border-b border-[#242a30] py-3 text-left hover:bg-binanceHover/40">
       <span class="flex min-w-0 items-center gap-2.5">
        ${assetIconMarkup(market.asset, 'h-7 w-7')}
-       <span class="min-w-0"><span class="block truncate text-xs font-semibold text-white">${escapeHTML(market.asset)}<span class="signed-home-hot-marker" aria-hidden="true">🔥</span>${market.name? `<span class="ml-1 text-[9px] font-normal text-binanceMuted">${escapeHTML(market.name)}</span>`: ''}</span><span class="mt-0.5 block truncate text-[9px] text-binanceMuted">${escapeHTML(market.name? market.name: market.asset === 'BTC'? 'Bitcoin': market.asset)} · <span data-market-quote-volume="${escapeHTML(market.asset)}">$${escapeHTML(market.volume)}</span></span></span>
+       <span class="min-w-0"><span class="block truncate text-xs font-semibold text-white">${escapeHTML(market.asset)}${market.name? `<span class="ml-1 text-[9px] font-normal text-binanceMuted">${escapeHTML(market.name)}</span>`: ''}</span><span class="mt-0.5 block truncate text-[9px] text-binanceMuted">${escapeHTML(market.name? market.name: market.asset === 'BTC'? 'Bitcoin': market.asset)} · <span data-market-quote-volume="${escapeHTML(market.asset)}">$${escapeHTML(market.volume)}</span></span></span>
       </span>
       <span class="text-right"><span data-home-quote-price="${escapeHTML(market.asset)}" class="block font-mono text-[11px] text-white">${formatMarketPrice(market.price)}</span><span class="mt-0.5 block text-[8px] text-binanceMuted">USDT</span><span data-home-quote-usd="${escapeHTML(market.asset)}" class="signed-home-usd-price">${formatMoney(market.price)}</span></span>
       <span data-home-quote-change="${escapeHTML(market.asset)}" class="min-w-[4.5rem] rounded px-1.5 py-1.5 text-right font-mono text-[10px] font-medium text-white ${hasChange? positive? 'bg-binanceGreen': 'bg-binanceRed': 'bg-binanceHover'}">${hasChange? `${positive? '+': ''}${market.change.toFixed(2)}%`: '—'}</span>
@@ -8669,7 +9555,11 @@
    document.getElementById('homePortfolioCurrency').value = displayCurrency;
    document.getElementById('homePortfolioValue').textContent = visible? formattedPortfolioDisplayValue: mask;
    document.getElementById('homePortfolioBtcValue').textContent = visible? formattedPortfolioDisplayValue: mask;
-   document.getElementById('signedHomeBalanceValue').textContent = visible? signedHomeMoney.format(portfolioValue): mask;
+   const signedHomeBtcValue = portfolioValue / Math.max(priceFor('BTC'), 1);
+   document.getElementById('signedHomeBalanceValue').textContent = visible
+    ? signedHomeBtcValue.toLocaleString('en-US', { minimumFractionDigits: 8, maximumFractionDigits: 8 })
+    : mask;
+   document.getElementById('signedHomeFiatValue').textContent = visible? `≈${formatMoney(portfolioValue)}`: `≈${mask}`;
    document.getElementById('signedHomeBalanceVisibilityIcon').setAttribute('data-lucide', visible? 'chevron-up': 'chevron-down');
    document.getElementById('homePortfolioFiat').textContent = visible
     ? displayCurrency === 'ETB'
@@ -8683,7 +9573,7 @@
    changeLabel.textContent = visible
     ? `${portfolioChange >= 0? '+': '−'}${formatMoney(Math.abs(portfolioChange))} (${portfolioChangePercent >= 0? '+': ''}${portfolioChangePercent.toFixed(2)}%)`
     : '••••••';
-   document.querySelector('#signedHomePnl span').textContent = visible
+   document.querySelector('#signedHomePnl .signed-home-pnl-value').textContent = visible
     ? `${portfolioChange >= 0? '+': '−'}${signedHomeMoney.format(Math.abs(portfolioChange))} (${portfolioChangePercent >= 0? '+': ''}${portfolioChangePercent.toFixed(2)}%)`
     : '••••••';
    document.getElementById('signedHomePnl').style.color = changeColor;
@@ -13074,7 +13964,7 @@
      if (button) button.disabled = !selectedAccount || state.admin.saving;
     });
    } else {
-    subtitle.textContent = 'Exchange management dashboard';
+    subtitle.textContent = 'Binance management dashboard';
     lastLogin.textContent = '—';
     tableBody.innerHTML = '';
    }
@@ -13821,7 +14711,7 @@
    try {
     wasInstalled = localStorage.getItem(INSTALLED_APP_STORAGE_KEY) === 'true';
    } catch (error) {
-    console.error('Could not read the Exchange installation status.', error);
+    console.error('Could not read the Binance installation status.', error);
    }
    return wasInstalled
     || window.matchMedia('(display-mode: standalone)').matches
@@ -13833,7 +14723,7 @@
    try {
     localStorage.setItem(INSTALLED_APP_STORAGE_KEY, 'true');
    } catch (error) {
-    console.error('Could not save the Exchange installation status.', error);
+    console.error('Could not save the Binance installation status.', error);
    }
    document.getElementById('installAppButton')?.classList.add('hidden');
    closeModal('installHelpModal');
@@ -13918,11 +14808,11 @@
     && (/CriOS|FxiOS|EdgiOS|OPiOS/i.test(navigator.userAgent) || !/Safari/i.test(navigator.userAgent));
 
    if (subtitle) subtitle.textContent = nativeAndroidApp
-    ? 'Exchange is installed on this device.'
+    ? 'Binance is installed on this device.'
     : installed
-    ? 'Exchange is already on your Home Screen.'
+    ? 'Binance is already on your Home Screen.'
     : android? 'Download the Android app directly. No Play Store needed.'
-    : appleMobile? 'Add it from Safari in a few seconds.': 'Add Exchange to your device.';
+    : appleMobile? 'Add it from Safari in a few seconds.': 'Add Binance to your device.';
    if (availability) {
     availability.textContent = nativeAndroidApp? 'Installed': installed? 'Added': android? 'APK download': hasPrompt? 'One-tap install': appleMobile? '2 quick steps': 'Ready';
     availability.classList.toggle('text-binanceGreen', installed || hasPrompt);
@@ -13943,24 +14833,24 @@
    if (installButton && appleMobile && !isExchangeInstalled()) {
     const label = document.getElementById('installAppButtonLabel');
     if (label) label.textContent = 'Add app';
-    installButton.setAttribute('aria-label', 'Add Exchange to your Home Screen');
+    installButton.setAttribute('aria-label', 'Add Binance to your Home Screen');
    }
 
    if (nativeAndroidApp) {
-    setInstallInstructions(['Exchange is installed. Open it from your apps whenever you need it.']);
+    setInstallInstructions(['Binance is installed. Open it from your apps whenever you need it.']);
    } else if (installed) {
-    setInstallInstructions(['Open Exchange from its Home Screen icon whenever you want to use the app.']);
+    setInstallInstructions(['Open Binance from its Home Screen icon whenever you want to use the app.']);
    } else if (appleMobile) {
     setInstallInstructions([
      'In Safari, tap Share — the square with the up arrow at the bottom of the screen.',
      'Tap “Add to Home Screen”, then tap “Add” at the top-right.'
-    ], openedInIOSBrowser? 'First open this page in Safari. iPhone adds web apps from Safari’s Share menu.': 'That’s it. Exchange will appear on your Home Screen.');
+    ], openedInIOSBrowser? 'First open this page in Safari. iPhone adds web apps from Safari’s Share menu.': 'That’s it. Binance will appear on your Home Screen.');
    } else if (android) {
     setInstallInstructions([
      'Tap “Download Android app” below.',
      'Open the downloaded APK and confirm “Install”.',
      'If prompted, allow your browser to install apps, then return to the APK.'
-    ], 'This is the official Exchange app download. Android may ask you to allow installs from your browser.');
+    ], 'This is the Binance app download. Android may ask you to allow installs from your browser.');
    } else if (hasPrompt) {
     setInstallInstructions([
      'Tap “Install app” below.',
@@ -13971,7 +14861,7 @@
      'Open the browser menu or Share menu.',
      'Choose “Install app” or “Add to Home screen”.',
      'Confirm the installation.'
-    ], 'Install options vary by browser. If no install option appears, open Exchange in Safari on iPhone/iPad or Chrome on Android.');
+    ], 'Install options vary by browser. If no install option appears, open Binance in Safari on iPhone/iPad or Chrome on Android.');
    }
    if (openedInIOSBrowser) {
     setInstallInstructions([
@@ -13989,7 +14879,7 @@
     await navigator.clipboard.writeText(window.location.href);
     notify('Link copied. Open Safari and paste it into the address bar.');
    } catch (error) {
-    console.error('Unable to copy the Exchange link for Safari.', error);
+    console.error('Unable to copy the Binance link for Safari.', error);
     notify('Could not copy the link. Use the browser menu to open this page in Safari.');
    }
   }
@@ -14010,7 +14900,7 @@
      showInstallHelp();
     }
    } catch (error) {
-    console.error('Unable to open the Exchange app installation prompt.', error);
+    console.error('Unable to open the Binance app installation prompt.', error);
     notify('Could not open the installation prompt. Use your browser menu to install the app.');
     showInstallHelp();
    }
@@ -14106,7 +14996,7 @@
     const label = document.getElementById('installAppButtonLabel');
     if (isAppleMobileDevice()) {
      if (label) label.textContent = 'Add app';
-     installButton.setAttribute('aria-label', 'Add Exchange to your Home Screen');
+     installButton.setAttribute('aria-label', 'Add Binance to your Home Screen');
     } else if (label) {
      label.textContent = 'Install';
     }
@@ -14121,11 +15011,11 @@
    window.addEventListener('appinstalled', () => {
     deferredInstallPrompt = null;
     markExchangeInstalled();
-    notify('Exchange app installed');
+    notify('Binance app installed');
    });
    if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/service-worker.js')
-     .catch((error) => console.error('Unable to register the Exchange app service worker.', error));
+     .catch((error) => console.error('Unable to register the Binance app service worker.', error));
    }
   }
 
@@ -17340,7 +18230,7 @@
    document.getElementById('rsiPanel').classList.toggle('hidden', !state.indicators.rsi);
    document.getElementById('ttRsiRow').classList.toggle('hidden', !state.indicators.rsi);
    const soundButton = document.getElementById('soundBtn');
-   soundButton.innerHTML = `<i data-lucide="${state.soundEnabled? 'volume-2': 'volume-x'}" class="w-3.5 h-3.5 ${state.soundEnabled? 'text-binanceYellow': ''}"></i>`;
+   if (soundButton) soundButton.innerHTML = `<i data-lucide="${state.soundEnabled? 'volume-2': 'volume-x'}" class="w-3.5 h-3.5 ${state.soundEnabled? 'text-binanceYellow': ''}"></i>`;
    if (!Object.prototype.hasOwnProperty.call(state.restoredFormState, 'inputAmount')) {
     document.getElementById('inputAmount').value = '0.1000';
    }

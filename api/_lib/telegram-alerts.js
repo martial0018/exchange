@@ -28,7 +28,7 @@ async function sendTelegramActivity(event, user, details = []) {
     }
 
     const lines = [
-        `Exchange activity: ${safeText(event, 100)}`,
+        `Binance activity: ${safeText(event, 100)}`,
         `User: ${describeUser(user)}`,
         ...details.map((detail) => safeText(detail, 500)).filter(Boolean),
         `Time: ${new Date().toISOString()}`
