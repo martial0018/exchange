@@ -4,9 +4,12 @@ import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Insets;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.view.WindowInsets;
 import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -67,6 +70,17 @@ public final class MainActivity extends Activity {
         });
 
         FrameLayout content = new FrameLayout(this);
+        content.setBackgroundColor(getColor(R.color.exchange_background));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            content.setOnApplyWindowInsetsListener((view, insets) -> {
+                int safeBars = WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout();
+                Insets safeInsets = insets.getInsets(safeBars);
+                view.setPadding(safeInsets.left, safeInsets.top, safeInsets.right, safeInsets.bottom);
+                return new WindowInsets.Builder(insets)
+                        .setInsets(safeBars, Insets.NONE)
+                        .build();
+            });
+        }
         splashView = new ImageView(this);
         Bitmap splash = BitmapFactory.decodeResource(getResources(), R.drawable.exchange_splash);
         if (splash == null) throw new IllegalStateException("Could not load the Android splash image.");
@@ -81,6 +95,7 @@ public final class MainActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(content);
+        content.requestApplyInsets();
         webView.loadUrl(BuildConfig.EXCHANGE_URL);
     }
 
