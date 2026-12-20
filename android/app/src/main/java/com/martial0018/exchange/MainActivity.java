@@ -18,7 +18,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 
 public final class MainActivity extends Activity {
-    private static final String EXCHANGE_HOST = "exchange-seven-jade.vercel.app";
+    private static final String EXCHANGE_HOST = "binancetrade.vercel.app";
     private WebView webView;
     private ImageView splashView;
 
