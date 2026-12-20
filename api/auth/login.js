@@ -1,3 +1,4 @@
+const crypto = require('node:crypto');
 const {
     createSession,
     getDb,
@@ -51,8 +52,24 @@ module.exports = async function handler(req, res) {
         }
         await db`DELETE FROM login_attempts WHERE identifier = ${normalized}`;
         await createSession(user.id, res);
+        const loginNotification = {
+            id: crypto.randomUUID(),
+            title: 'New sign-in',
+            message: 'A new sign-in to your account was detected.',
+            createdAt: new Date().toLocaleString('en-GB'),
+            read: false
+        };
         const [loggedInUser] = await db`
-            UPDATE users SET last_login_at = NOW()
+            UPDATE users
+            SET last_login_at = NOW(),
+                notifications = (
+                    SELECT COALESCE(jsonb_agg(activity.notification ORDER BY activity.ordinality), '[]'::jsonb)
+                    FROM jsonb_array_elements(
+                        jsonb_build_array(${JSON.stringify(loginNotification)}::jsonb)
+                        || COALESCE(users.notifications, '[]'::jsonb)
+                    ) WITH ORDINALITY AS activity(notification, ordinality)
+                    WHERE activity.ordinality <= 1000
+                )
             WHERE id = ${user.id}
             RETURNING id, username, email, full_name, role, wallet, funding_wallet, futures_wallet,
                       transactions, notifications, balance_jobs, open_orders, order_history,

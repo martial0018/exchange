@@ -7278,6 +7278,16 @@
     (previousUser && Array.isArray(previousUser.notifications)? previousUser.notifications: [])
      .map((item) => [item.id, `${item.title}|${item.message}`])
    );
+   const oldTransactions = new Map(
+    (previousUser && Array.isArray(previousUser.transactions)? previousUser.transactions: [])
+     .filter((item) => item)
+     .map((item) => [String(item.id ?? JSON.stringify(item)), item.status || ''])
+   );
+   const oldOrders = new Map(
+    (previousUser && Array.isArray(previousUser.orderHistory)? previousUser.orderHistory: [])
+     .filter((item) => item && item.id !== undefined && item.id !== null)
+     .map((item) => [String(item.id), item.status || ''])
+   );
    state.currentUser = user;
    const wallet = migrateLegacyWallet(user.wallet || createDefaultWallet());
    if (wallet !== user.wallet) user.wallet = wallet;
@@ -7299,8 +7309,52 @@
    if (state.activePage === 'profile') renderProfilePage();
    if (state.activePage === 'home') renderUserHomeDashboard();
    if (state.activePage === 'withdrawalProcessing') renderWithdrawalProcessingPage();
-   user.notifications.forEach((item) => {
-    if (oldNotifications.get(item.id) !== `${item.title}|${item.message}`) notify(item.message || item.title);
+   const changedNotifications = user.notifications.filter((item) =>
+    oldNotifications.get(item.id) !== `${item.title}|${item.message}`
+   );
+   changedNotifications.forEach((item) => {
+    notify(item.message || item.title);
+    if (previousUser) {
+     notifyAndroidAccountActivity(
+      `notification:${item.id}`,
+      item.title || 'Account activity',
+      item.message || item.title || 'Your account was updated.'
+     );
+    }
+   });
+   if (!previousUser) return;
+   user.transactions.forEach((item) => {
+    if (!item) return;
+    const transactionKey = String(item.id ?? JSON.stringify(item));
+    const status = item.status || '';
+    if (oldTransactions.has(transactionKey) && oldTransactions.get(transactionKey) === status) return;
+    const amount = Number(item.amount);
+    const amountText = Number.isFinite(amount) && amount !== 0 && typeof item.asset === 'string'
+     ? `${Math.abs(amount).toLocaleString('en-US', { maximumFractionDigits: 8 })} ${item.asset}`
+     : '';
+    const message = [amountText, item.pair, status].filter(Boolean).join(' · ')
+     || 'A transaction was recorded in your account.';
+    const relatedNotification = changedNotifications.some((notification) => {
+     const text = `${notification.title || ''} ${notification.message || ''}`.toLowerCase();
+     return amountText && text.includes(item.asset.toLowerCase()) && text.includes(amountText.split(' ')[0]);
+    });
+    if (relatedNotification) return;
+    notifyAndroidAccountActivity(
+     `transaction:${transactionKey}:${status}`,
+     item.type || 'Account activity',
+     message
+    );
+   });
+   (Array.isArray(user.orderHistory)? user.orderHistory: []).forEach((item) => {
+    if (!item || item.id === undefined || item.id === null) return;
+    const orderKey = String(item.id);
+    const status = item.status || 'Updated';
+    if (oldOrders.has(orderKey) && oldOrders.get(orderKey) === status) return;
+    notifyAndroidAccountActivity(
+     `order:${orderKey}:${status}`,
+     `${item.side || 'Trade'} order ${status.toLowerCase()}`,
+     `${item.pair || 'Market'} · ${item.type || 'Order'}`
+    );
    });
   }
 
@@ -11153,6 +11207,15 @@
     closeModal('authModal');
     document.getElementById('authLoginView').reset();
     notify(`Signed in as ${user.username}`);
+    const signInNotification = Array.isArray(user.notifications)? user.notifications[0]: null;
+    const signInEventId = signInNotification && signInNotification.id
+     ? signInNotification.id
+     : `sign-in:${Date.now()}`;
+    notifyAndroidAccountActivity(
+     `notification:${signInEventId}`,
+     signInNotification && signInNotification.title || 'New sign-in',
+     signInNotification && signInNotification.message || 'Your account was signed in on this device.'
+    );
    } catch (error) {
     console.error('Account sign in failed', error);
     setAuthFeedback(error.message);
@@ -12844,7 +12907,9 @@
    renderUserHomeDashboard();
    renderAssetsPage();
    saveDemoState();
-   notify(`Converted ${formatConvertAmount(conversion.amount, conversion.fromAsset)} ${conversion.fromAsset} to ${formatConvertAmount(conversion.receive, conversion.toAsset)} ${conversion.toAsset}`);
+   const activityMessage = `Converted ${formatConvertAmount(conversion.amount, conversion.fromAsset)} ${conversion.fromAsset} to ${formatConvertAmount(conversion.receive, conversion.toAsset)} ${conversion.toAsset}`;
+   notify(activityMessage);
+   notifyAndroidAccountActivity(`transaction:${state.transactions[0].id}:Completed ( )`, 'Conversion completed', activityMessage);
   }
 
   function openBuyCryptoModal() {
@@ -13005,8 +13070,9 @@
    spendBalance.total -= purchase.spend;
    receiveBalance.available += purchase.receive;
    receiveBalance.total += purchase.receive;
+   const transactionId = Date.now();
    state.transactions.unshift({
-    id: Date.now(),
+    id: transactionId,
     time: new Date().toLocaleTimeString('en-GB').slice(0, 8),
     type: buying? 'Crypto Purchase': 'Crypto Sale',
     asset: purchase.asset,
@@ -13021,9 +13087,15 @@
    saveDemoState();
    state.pendingCryptoPurchase = null;
    closeModal('buyCryptoModal');
-   notify(buying
+   const activityMessage = buying
     ? `Purchased ${purchase.receive.toFixed(8)} ${purchase.asset} with USDT`
-    : `Sold ${purchase.spend.toFixed(8)} ${purchase.asset} for USDT`);
+    : `Sold ${purchase.spend.toFixed(8)} ${purchase.asset} for USDT`;
+   notify(activityMessage);
+   notifyAndroidAccountActivity(
+    `transaction:${transactionId}:Completed ( )`,
+    buying? 'Crypto purchase completed': 'Crypto sale completed',
+    activityMessage
+   );
   }
 
   function togglePairMenu(event) {
@@ -13600,6 +13672,11 @@
    updateP2PTradeSteps(trade);
    saveDemoState();
    notify('P2P order created');
+   notifyAndroidAccountActivity(
+    `p2p:${trade.id}:${trade.status}`,
+    'P2P order created',
+    `${trade.side.toUpperCase()} ${trade.asset} · ${trade.fiatAmount.toFixed(2)} ${trade.fiat} · ${trade.status}`
+   );
   }
 
   function renderP2PTradeActions(trade) {
@@ -13703,6 +13780,11 @@
    updateP2PTradeSteps(trade);
    saveDemoState();
    notify(`P2P trade ${trade.status.toLowerCase()}`);
+   notifyAndroidAccountActivity(
+    `p2p:${trade.id}:${trade.status}`,
+    `P2P trade ${trade.status.toLowerCase()}`,
+    `${trade.side.toUpperCase()} ${trade.asset} · ${trade.assetAmount.toFixed(8)} ${trade.asset}`
+   );
   }
 
   function renderP2PTrades() {
@@ -13830,6 +13912,17 @@
     toast.classList.add('opacity-0', 'pointer-events-none');
     toast.classList.remove('opacity-100');
    }, 1800);
+  }
+
+  function notifyAndroidAccountActivity(eventId, title, message) {
+   if (!state.currentUser || typeof state.currentUser.username !== 'string') return;
+   const bridge = window.AccountActivityBridge;
+   if (!bridge || typeof bridge.show !== 'function') return;
+   bridge.show(
+    `${state.currentUser.username}:${String(eventId)}`,
+    String(title || 'Account activity'),
+    String(message || title || 'Your account was updated.')
+   );
   }
 
   function renderAdminUsers() {
@@ -15432,7 +15525,9 @@
    source.available -= amount;
    destination.total += amount;
    destination.available += amount;
+   const transactionId = Date.now();
    state.transactions.unshift({
+    id: transactionId,
     type: 'Internal Transfer',
     asset,
     amount,
@@ -15447,7 +15542,9 @@
    calculateTotal();
    saveDemoState();
    closeModal('transferModal');
-   notify(`Transferred ${amount.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${asset} from ${walletLabel(fromWallet)} to ${walletLabel(toWallet)}`);
+   const activityMessage = `Transferred ${amount.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${asset} from ${walletLabel(fromWallet)} to ${walletLabel(toWallet)}`;
+   notify(activityMessage);
+   notifyAndroidAccountActivity(`transaction:${transactionId}:Completed`, 'Wallet transfer completed', activityMessage);
   }
 
   function migrateP2PPurchasesToFunding(trades, transactions) {
@@ -17509,6 +17606,7 @@
    renderHistory();
    saveDemoState();
    notify('Order cancelled');
+   notifyAndroidAccountActivity(`order:${id}:Canceled`, 'Order cancelled', 'Your open order was canceled.');
   }
 
   function clearCompletedHistory() {
@@ -18136,6 +18234,11 @@
     renderFuturesPositions();
     calculateTotal();
     notify(`${order.side} ${order.asset} market order filled at ${formatMoney(order.executionPrice)}`);
+    notifyAndroidAccountActivity(
+     `order:${history.id}:${history.status}`,
+     `${order.side} market order filled`,
+     `${order.pair} · ${formatMoney(order.executionPrice)}`
+    );
     return;
    }
 
@@ -18148,6 +18251,11 @@
      renderFuturesPositions();
      calculateTotal();
      notify(`${order.side} ${order.asset} limit order filled at ${formatMoney(order.executionPrice)}`);
+     notifyAndroidAccountActivity(
+      `order:${history.id}:${history.status}`,
+      `${order.side} limit order filled`,
+      `${order.pair} · ${formatMoney(order.executionPrice)}`
+     );
      return;
     }
     releaseOrderReserve(order);
@@ -18160,6 +18268,11 @@
    renderHistory();
    saveDemoState();
    notify(`${order.side} ${order.asset} ${order.type.toLowerCase()} order placed`);
+   notifyAndroidAccountActivity(
+    `order:${history.id}:${history.status}`,
+    `${order.side} ${order.type.toLowerCase()} order placed`,
+    `${order.pair} · ${order.amount} ${order.asset} · ${history.status}`
+   );
   }
 
   function init() {
