@@ -756,7 +756,7 @@
               </div>
             </div>
           </div>
-          <div class="fiat-eq maskable" id="fiat" data-value="≈ KSh 37,940.28" data-mask="********">≈ KSh 37,940.28</div>
+          <div class="fiat-eq maskable" id="fiat" data-value="≈ $294.11" data-mask="********">≈ $294.11</div>
           <button class="pnl-row tap" type="button" data-action="Today PNL Details">
             <span class="pnl-label">Today‘s PNL</span>
             <span class="pnl-pos maskable" id="pnl" data-value="+KSh1,358.21 (+3.65%)" data-mask="********">+KSh1,358.21 (+3.65%)</span>
@@ -1183,7 +1183,7 @@
     const main = cur === 'BTC' ? btcFmt(total) : currencyFmt(currencyAmount, cur);
     setVal('total', main);
     $('#unit').textContent = cur;
-    setVal('fiat', '\u2248 KSh ' + nf(tK, 2, 2));
+    setVal('fiat', '\u2248 $' + nf(tU, 2, 2));
     const dp = tK - DAY_START;
     setVal('pnl', kes(dp) + ' ' + pct(dp / DAY_BASE * 100), dp < 0 ? 'pnl-neg' : 'pnl-pos');
     setVal('sol-btc', nf(sol, 8, 8) + ' BTC'); setVal('xrp-btc', nf(xrp, 8, 8) + ' BTC');

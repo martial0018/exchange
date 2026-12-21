@@ -427,8 +427,16 @@
   #appBody.pull-refresh-settling > [data-pull-to-refresh]:not(.hidden) {
    transition: transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
+  #appBody.pull-refresh-pulling > .assets-section-tabs,
   #appBody.pull-refresh-refreshing > .assets-section-tabs {
    visibility: visible;
+   opacity: 1 !important;
+   position: relative;
+   z-index: 101;
+  }
+  #appBody.pull-refresh-refreshing > #refinedTopNavigation {
+   opacity: 0 !important;
+   pointer-events: none;
   }
   #pullToRefreshIndicator .pull-refresh-status {
    position: absolute;
@@ -3784,7 +3792,7 @@
    }
 
    .signed-home-market-fullname,
-   #signedHomeMarketList [data-home-quote-kes] {
+   #signedHomeMarketList [data-home-quote-usd] {
     margin-top: 3px;
     color: #848e9c;
     font-size: 13px;
@@ -3799,7 +3807,7 @@
    }
 
    #signedHomeMarketList [data-home-quote-price],
-   #signedHomeMarketList [data-home-quote-kes] {
+   #signedHomeMarketList [data-home-quote-usd] {
     white-space: nowrap;
    }
 
@@ -10069,7 +10077,7 @@
   }
 
   function formatHomeFiatEstimate(value) {
-   return value > 0? formatHomeMarketKesPrice(value): 'KSh 0.00';
+   return value > 0? formatMoney(value): formatMoney(0);
   }
 
   function renderHomeMarkets() {
@@ -10151,7 +10159,7 @@
       </span>
       <span class="signed-home-market-price-col">
        <span data-home-quote-price="${escapeHTML(market.asset)}">${formatHomeMarketQuotePrice(market.price)}</span>
-       <span data-home-quote-kes="${escapeHTML(market.asset)}">${formatHomeMarketKesPrice(market.price)}</span>
+       <span data-home-quote-usd="${escapeHTML(market.asset)}">${formatMoney(market.price)}</span>
       </span>
       <span data-home-quote-change="${escapeHTML(market.asset)}" class="signed-home-market-change ${hasChange? positive? 'bg-binanceGreen': 'bg-binanceRed': ''}">${hasChange? `${positive? '+': ''}${market.change.toFixed(2)}%`: '—'}</span>
      </button>`;
@@ -13405,10 +13413,6 @@
     const price = demoMarketPrice(element.dataset.homeQuoteUsd);
     if (price > 0) element.textContent = formatMoney(price);
    });
-   document.querySelectorAll('[data-home-quote-kes]').forEach((element) => {
-    const price = demoMarketPrice(element.dataset.homeQuoteKes);
-    if (price > 0) element.textContent = formatHomeMarketKesPrice(price);
-   });
    document.querySelectorAll('[data-home-quote-change]').forEach((element) => {
     const change = state.marketQuoteChanges[element.dataset.homeQuoteChange];
     if (!Number.isFinite(change)) return;
@@ -16165,7 +16169,6 @@
       refreshExchangeApp(),
       new Promise((resolve) => window.setTimeout(resolve, 1800))
      ]);
-     notify('Balance refreshed');
     } catch (error) {
      console.error('Could not refresh the app data.', error);
      notify('Could not refresh right now. Please try again.');
