@@ -28,6 +28,8 @@
  <script src="https://cdn.tailwindcss.com"></script>
  <!-- Lucide Icons -->
  <script src="https://unpkg.com/lucide@latest"></script>
+ <!-- QR code rendering for the deposit address screen -->
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
  <!-- Google Fonts -->
  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
  
@@ -60,6 +62,17 @@
  </script>
 
  <style>
+  #depositAddressQr img {
+   display: block !important;
+   width: 100% !important;
+   height: 100% !important;
+   border-radius: 4px;
+  }
+
+  #depositAddressQr canvas {
+   display: none !important;
+  }
+
   #refinedTopNavigation.top-bar {
    width: 100%;
    max-width: 412px;
@@ -68,7 +81,7 @@
    display: flex;
    align-items: center;
    justify-content: space-between;
-   background: linear-gradient(180deg, #181c24 0%, #1b2028 100%);
+   background: #202630;
    border-radius: 14px;
    border: 1px solid rgba(255,255,255,.04);
    box-shadow: 0 16px 40px rgba(0,0,0,.45);
@@ -85,6 +98,7 @@
   }
   .assets-section-tabs {
    display: flex;
+   flex: 0 0 45px;
    height: 45px;
    align-items: center;
    gap: 16px;
@@ -194,7 +208,7 @@
    display: flex;
    align-items: center;
    justify-content: space-between;
-   background: linear-gradient(180deg, #181c24 0%, #1b2028 100%);
+   background: #202630;
    color: #f0f2f5;
    border-radius: 10px;
   }
@@ -326,26 +340,92 @@
   }
   #pullToRefreshIndicator {
    position: fixed;
-   top: max(0.5rem, env(safe-area-inset-top));
-   left: 50%;
+   top: var(--pull-refresh-indicator-top, 0px);
+   right: 0;
+   left: 0;
    z-index: 100;
    display: flex;
+   height: 92px;
    align-items: center;
-   gap: 0.5rem;
-   padding: 0.55rem 0.85rem;
-   border: 1px solid #343d49;
-   border-radius: 9999px;
-   background: #29313d;
-   color: #eaecef;
-   font-size: 0.7rem;
+   justify-content: center;
+   background: #202630;
    opacity: 0;
    pointer-events: none;
-   transform: translate(-50%, -160%);
-   transition: opacity 120ms ease, transform 120ms ease;
+   transition: opacity 200ms ease;
   }
   #pullToRefreshIndicator.visible {
    opacity: 1;
-   transform: translate(-50%, var(--pull-refresh-offset, 0.5rem));
+  }
+  #pullToRefreshIndicator .binance-loader {
+   width: 38px;
+   height: 38px;
+   transform: translateY(10px);
+  }
+  #pullToRefreshIndicator .b-diamond {
+   fill: #f0b90b;
+   transform-origin: 20px 20px;
+   transition: transform 80ms linear;
+  }
+  #pullToRefreshIndicator.refreshing .d-top {
+   animation: pullRefreshConvergeTop 900ms ease-in-out infinite;
+  }
+  #pullToRefreshIndicator.refreshing .d-bottom {
+   animation: pullRefreshConvergeBottom 900ms ease-in-out infinite;
+  }
+  #pullToRefreshIndicator.refreshing .d-left {
+   animation: pullRefreshConvergeLeft 900ms ease-in-out infinite;
+  }
+  #pullToRefreshIndicator.refreshing .d-right {
+   animation: pullRefreshConvergeRight 900ms ease-in-out infinite;
+  }
+  #pullToRefreshIndicator.refreshing .d-center {
+   animation: pullRefreshPulseCenter 900ms ease-in-out infinite;
+  }
+  @keyframes pullRefreshConvergeTop {
+   0%, 100% { transform: translate(0, 0); opacity: 1; }
+   50% { transform: translate(0, 9px); opacity: 0.92; }
+  }
+  @keyframes pullRefreshConvergeBottom {
+   0%, 100% { transform: translate(0, 0); opacity: 1; }
+   50% { transform: translate(0, -9px); opacity: 0.92; }
+  }
+  @keyframes pullRefreshConvergeLeft {
+   0%, 100% { transform: translate(0, 0); opacity: 1; }
+   50% { transform: translate(9px, 0); opacity: 0.92; }
+  }
+  @keyframes pullRefreshConvergeRight {
+   0%, 100% { transform: translate(0, 0); opacity: 1; }
+   50% { transform: translate(-9px, 0); opacity: 0.92; }
+  }
+  @keyframes pullRefreshPulseCenter {
+   0%, 100% { transform: scale(1); }
+   50% { transform: scale(1.25); }
+  }
+  #appBody.pull-refresh-pulling > [data-pull-to-refresh]:not(.hidden),
+  #appBody.pull-refresh-settling > [data-pull-to-refresh]:not(.hidden) {
+   transform: translateY(var(--pull-refresh-content-offset, 0px));
+  }
+  #appBody.pull-refresh-pulling > [data-pull-to-refresh]:not(.hidden) {
+   transition: none;
+  }
+  #appBody.pull-refresh-settling > [data-pull-to-refresh]:not(.hidden) {
+   transition: transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  #appBody.pull-refresh-refreshing > .assets-section-tabs {
+   visibility: visible;
+  }
+  #appBody.pull-refresh-refreshing > #refinedTopNavigation {
+   visibility: hidden;
+   pointer-events: none;
+  }
+  #pullToRefreshIndicator .pull-refresh-status {
+   position: absolute;
+   width: 1px;
+   height: 1px;
+   overflow: hidden;
+   clip: rect(0, 0, 0, 0);
+   clip-path: inset(50%);
+   white-space: nowrap;
   }
   .header-brand-logo {
    display: block;
@@ -2144,25 +2224,48 @@
    #mobileHistorySelector > .history-selector-sheet {
     max-height: calc(100dvh - env(safe-area-inset-top) - 8px);
     overflow-y: auto;
-    padding: 10px 16px calc(18px + env(safe-area-inset-bottom));
-   }
-   #mobileHistorySelector .history-selector-handle {
-    margin-bottom: 18px;
+    padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 20px 20px 0 0;
+    background: #202630;
    }
    #mobileHistorySelector .history-selector-heading {
-    margin-bottom: 14px;
+    margin-bottom: 20px;
+   }
+   #mobileHistorySelector .history-selector-heading h2 {
+    font-size: 18px;
+    line-height: 24px;
+   }
+   #mobileHistorySelector .history-selector-handle {
+    margin-bottom: 20px;
    }
    #mobileHistorySelector .history-selector-option {
-    min-height: 68px;
-    padding: 10px;
+    min-height: 58px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    gap: 0;
+   }
+   #mobileHistorySelector .history-selector-option + .history-selector-option {
+    margin-top: 8px;
+   }
+   #mobileHistorySelector .history-selector-option-title {
+    margin-bottom: 2px;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 22px;
    }
    #mobileHistorySelector .history-selector-option-icon {
-    width: 36px;
-    height: 36px;
+    display: none;
    }
    #mobileHistorySelector .history-selector-option-description {
-    font-size: 10px;
-    line-height: 15px;
+    font-size: 12px;
+    line-height: 17px;
+   }
+   #mobileHistorySelector .history-selector-chevron {
+    margin-left: 12px;
+    margin-right: 4px;
    }
    #mobileHistorySelector .history-selector-chevron {
     width: 8px;
@@ -2181,6 +2284,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
    .history-selector-sheet { animation-duration: 1ms; }
+   .signed-in-search-roller-track { animation: none !important; }
   }
   .mobile-trades-empty {
    position: relative;
@@ -2975,7 +3079,7 @@
     border-bottom: 0;
     border: 1px solid rgba(255, 255, 255, 0.04);
     border-radius: 14px;
-    background: linear-gradient(180deg, #181c24 0%, #1b2028 100%);
+    background: #202630;
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
     padding-top: env(safe-area-inset-top);
     padding-right: max(14px, env(safe-area-inset-right));
@@ -3255,6 +3359,7 @@
     margin: 0 auto;
     flex-direction: column;
     gap: 16px;
+    padding-bottom: 72px;
    }
 
    #appBody.guest-home-mode #signedInMobileDashboard {
@@ -3270,10 +3375,80 @@
     padding: 0 12px;
    }
 
-   #signedInMobileSearch {
+   .signed-in-mobile-search-field {
+    position: relative;
+    flex: 1 1 0%;
+    min-width: 0;
+    height: 21px;
     margin-left: 8px;
+   }
+
+   #signedInMobileSearch {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 21px;
+    margin: 0;
     color: #eaecef;
     font-size: 14px;
+    line-height: 21px;
+   }
+
+   #signedInMobileSearch::placeholder {
+    color: transparent;
+   }
+
+   .signed-in-search-roller {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    overflow: hidden;
+    color: #929baa;
+    font-size: 14px;
+    line-height: 21px;
+    white-space: nowrap;
+    pointer-events: none;
+   }
+
+   .signed-in-search-roller-track > span {
+    display: block;
+    height: 21px;
+    line-height: 21px;
+   }
+
+   .signed-in-search-roller-track {
+    display: flex;
+    flex-direction: column;
+    will-change: transform;
+   }
+
+   #signedInMobileSearch:focus + .signed-in-search-roller,
+   #signedInMobileSearch:not(:placeholder-shown) + .signed-in-search-roller {
+    visibility: hidden;
+   }
+
+   #signedInMobileSearch:focus + .signed-in-search-roller .signed-in-search-roller-track,
+   #signedInMobileSearch:not(:placeholder-shown) + .signed-in-search-roller .signed-in-search-roller-track {
+    animation-play-state: paused;
+   }
+
+   #userHomePage:not(.hidden) #signedInMobileDashboard:not(.hidden) .signed-in-search-roller-track {
+    animation: signedInSearchRollUp 50s linear infinite;
+   }
+
+   @keyframes signedInSearchRollUp {
+    0%, 9.2% { transform: translateY(0); }
+    10%, 19.2% { transform: translateY(-21px); }
+    20%, 29.2% { transform: translateY(-42px); }
+    30%, 39.2% { transform: translateY(-63px); }
+    40%, 49.2% { transform: translateY(-84px); }
+    50%, 59.2% { transform: translateY(-105px); }
+    60%, 69.2% { transform: translateY(-126px); }
+    70%, 79.2% { transform: translateY(-147px); }
+    80%, 89.2% { transform: translateY(-168px); }
+    90%, 99.2% { transform: translateY(-189px); }
+    100% { transform: translateY(-210px); }
    }
 
    #signedInMobileDashboard > form button {
@@ -3281,7 +3456,8 @@
    }
 
    #signedInMobileBalance {
-    padding-top: 1px;
+    margin-bottom: -17px;
+    padding-top: 0;
    }
 
    .signed-home-est-total-card {
@@ -3294,7 +3470,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    margin-bottom: 10px;
+    margin-bottom: 4px;
     padding: 0;
     border: 0;
     background: transparent;
@@ -3316,16 +3492,17 @@
 
    .signed-home-est-main-row {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 8px;
+    margin-bottom: 9px;
    }
 
    #signedHomeBalanceValue {
     min-width: 0;
     color: #f0f2f5;
-    font-size: clamp(28px, 9vw, 36px);
+    font-size: clamp(24px, 9.4vw, 36px);
     font-weight: 700;
     line-height: 1.05;
     letter-spacing: -0.025em;
@@ -3335,13 +3512,13 @@
 
    #signedHomeAddFundsButton {
     flex: 0 0 auto;
-    height: 43px;
-    min-width: 122px;
+    height: 35px;
+    min-width: 107px;
     border: 0;
-    border-radius: 10px;
+    border-radius: 8px;
     background: #fcd535;
     color: #181a20;
-    padding: 0 22px;
+    padding: 0 12px;
     font-family: inherit;
     font-size: 14.5px;
     font-weight: 500;
@@ -3349,9 +3526,9 @@
    }
 
    #signedHomeFiatValue {
-    margin-bottom: 11px;
+    margin-bottom: 0;
     color: #848e9c;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 400;
     line-height: 1.25;
     font-variant-numeric: tabular-nums;
@@ -3395,7 +3572,7 @@
     left: 50%;
     width: min(100vw, 412px);
     aspect-ratio: 1080 / 532;
-    margin: 0 auto;
+    margin: 0 auto -27px;
     padding: 0;
     transform: translateX(-50%);
    }
@@ -3446,20 +3623,28 @@
    }
 
    #signedHomeMarketCard {
+    margin: 8px 0 0;
     overflow: hidden;
-    border-radius: 16px;
-    background: #29313d;
-    padding: 10px 14px 0;
+    border-radius: 18px 18px 0 0;
+    background: #262e3a;
+    padding: 18px 16px 0;
    }
 
    #signedHomeMarketCategories,
    #signedHomeMarketTypes {
     display: flex;
     align-items: center;
-    gap: 16px;
+    flex-wrap: nowrap;
     overflow-x: auto;
     white-space: nowrap;
     scrollbar-width: none;
+   }
+
+   #signedHomeMarketCategories {
+    gap: 20px;
+    margin-bottom: 18px;
+    mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
    }
 
    #signedHomeMarketCategories::-webkit-scrollbar,
@@ -3469,48 +3654,51 @@
 
    #signedHomeMarketCategories button {
     flex: 0 0 auto;
-    color: #929baa;
-    font-size: 14px;
+    border: 0;
+    background: transparent;
+    color: #848e9c;
+    font-size: 19px;
     font-weight: 600;
+    letter-spacing: -0.2px;
+    padding: 0;
+    transition: color 0.15s ease;
    }
 
    #signedHomeMarketCategories button[aria-selected="true"] {
-    color: #eaecef;
-   }
-
-   #signedHomeMarketCategories button[aria-selected="true"] {
-    border-bottom: 2px solid #f0b90b;
-   }
-
-   #signedHomeMarketCategories #signedHomeMarketMenu {
-    margin-left: auto;
-    color: #929baa;
+    color: #fff;
+    font-weight: 700;
    }
 
    #signedHomeMarketTypes {
-    min-height: 42px;
-    gap: 18px;
-    border-bottom: 1px solid #37404d;
+    gap: 22px;
+    margin-bottom: 16px;
    }
 
    #signedHomeMarketTypes button {
-    color: #929baa;
-    font-size: 12px;
+    flex: 0 0 auto;
+    border: 0;
+    background: transparent;
+    color: #848e9c;
+    font-size: 16px;
     font-weight: 500;
+    padding: 0;
+    transition: color 0.15s ease;
    }
 
    #signedHomeMarketTypes button[aria-pressed="true"] {
-    color: #eaecef;
-    font-weight: 700;
+    color: #fff;
+    font-weight: 600;
    }
 
    .signed-home-market-columns {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(82px, 0.75fr) 78px;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 88px;
     gap: 8px;
-    padding: 10px 0 7px;
-    color: #929baa;
-    font-size: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+    color: #848e9c;
+    font-size: 13px;
+    font-weight: 400;
    }
 
    .signed-home-market-columns span:nth-child(2),
@@ -3518,61 +3706,206 @@
     text-align: right;
    }
 
+   #signedHomeMarketList {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    overflow: hidden;
+   }
+
    #signedHomeMarketList > button {
-    grid-template-columns: minmax(0, 1fr) minmax(82px, 0.75fr) 78px;
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 88px;
     gap: 8px;
-    min-height: 68px;
-    border-color: #343d49;
-    padding: 9px 0;
+    align-items: center;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    color: inherit;
+    font-family: inherit;
+    padding: 0;
+    text-align: left;
    }
 
-   #signedHomeMarketList > button > span:first-child {
-    gap: 8px;
+   #signedHomeMarketList > button:hover {
+    background: rgba(255, 255, 255, 0.03);
    }
 
-   #signedHomeMarketList > button > span:first-child > span:nth-child(2) > span:first-child {
+   #signedHomeMarketList > button:active {
+    background: rgba(255, 255, 255, 0.06);
+   }
+
+   .signed-home-market-asset {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 10px;
+   }
+
+   .signed-home-market-names,
+   .signed-home-market-price-col {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+   }
+
+   .signed-home-market-ticker-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+   }
+
+   .signed-home-market-ticker,
+   #signedHomeMarketList [data-home-quote-price] {
     color: #eaecef;
-    font-size: 13px;
+    font-size: 17px;
     font-weight: 600;
+    line-height: 1.2;
    }
 
-   #signedHomeMarketList > button > span:first-child > span:nth-child(2) > span:last-child {
-    color: #929baa;
-    font-size: 9px;
+   .signed-home-market-flame {
+    width: 13px;
+    height: 13px;
+    flex: 0 0 auto;
+   }
+
+   .signed-home-market-fullname,
+   #signedHomeMarketList [data-home-quote-kes] {
+    margin-top: 3px;
+    color: #848e9c;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.25;
+   }
+
+   .signed-home-market-price-col {
+    align-items: flex-end;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+   }
+
+   #signedHomeMarketList [data-home-quote-price],
+   #signedHomeMarketList [data-home-quote-kes] {
+    white-space: nowrap;
    }
 
    #signedHomeMarketList [data-home-quote-price] {
-    font-size: 13px;
-    font-weight: 500;
-   }
-
-   #signedHomeMarketList > button > span:nth-child(2) > span:nth-child(2) {
-    display: none;
-   }
-
-   #signedHomeMarketList .signed-home-usd-price {
-    display: block;
-    margin-top: 2px;
-    color: #929baa;
-    font-size: 10px;
-   }
-
-   .signed-home-hot-marker {
-    display: none;
+    font-variant-numeric: tabular-nums;
    }
 
    #signedHomeMarketList [data-home-quote-change] {
-    min-width: 0;
-    border-radius: 4px;
-    background: #2dbd8d;
+    display: inline-flex;
+    width: 88px;
+    height: 34px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    background: #37404d;
     color: #fff;
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
     text-align: center;
+    white-space: nowrap;
+   }
+
+   #signedHomeMarketList [data-home-quote-change].bg-binanceGreen {
+    background: #0ecb81;
    }
 
    #signedHomeMarketList [data-home-quote-change].bg-binanceRed {
     background: #f6465d;
+   }
+
+   #signedHomeMarketDrawer {
+    position: fixed;
+    z-index: 39;
+    right: 0;
+    bottom: calc(52px + max(10px, env(safe-area-inset-bottom)));
+    left: 0;
+    border-radius: 16px 16px 0 0;
+    background: #1b222c;
+   }
+
+   .signed-home-market-drag-handle {
+    width: 38px;
+    height: 4px;
+    margin: 6px auto 14px;
+    border-radius: 2px;
+    background: #363e4a;
+   }
+
+   .signed-home-market-bottom-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 16px calc(5px + env(safe-area-inset-bottom, 0px));
+   }
+
+   .signed-home-market-bottom-tabs {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: center;
+    gap: 18px;
+    overflow: hidden;
+    mask-image: linear-gradient(to right, #000 82%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, #000 82%, transparent 100%);
+   }
+
+   .signed-home-market-bottom-tabs button {
+    position: relative;
+    flex: 0 0 auto;
+    border: 0;
+    background: transparent;
+    color: #848e9c;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 500;
+    padding: 2px 0;
+    transition: color 0.15s ease;
+    white-space: nowrap;
+   }
+
+   .signed-home-market-bottom-tabs button[aria-current="page"] {
+    color: #fff;
+    font-weight: 600;
+   }
+
+   .signed-home-market-bottom-tabs button:hover:not([aria-current="page"]) {
+    color: #c2c8d1;
+   }
+
+   .signed-home-market-notif-dot {
+    position: absolute;
+    top: 0;
+    right: -7px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #f0b90b;
+   }
+
+   .signed-home-market-expand {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #848e9c;
+    cursor: pointer;
+    padding: 4px;
+    transition: color 0.15s ease;
+   }
+
+   .signed-home-market-expand:hover {
+    color: #eaecef;
    }
 
    #signedInMobileDashboard .signed-home-hot-marker {
@@ -3582,7 +3915,8 @@
    }
 
    #appBody:not(.guest-home-mode).home-header-mode #mobileBottomNav {
-    min-height: 60px;
+    height: calc(52px + max(10px, env(safe-area-inset-bottom)));
+    min-height: calc(52px + max(10px, env(safe-area-inset-bottom)));
     background: #202630;
    }
 
@@ -3631,9 +3965,15 @@
 </head>
 <body id="appBody" class="bg-binanceBg text-binanceText font-sans h-screen flex flex-col overflow-hidden select-none">
 <div id="sessionRestoreScreen" aria-hidden="true"></div>
-<div id="pullToRefreshIndicator" role="status" aria-live="polite">
- <i data-pull-refresh-icon data-lucide="arrow-down" class="h-3.5 w-3.5 text-binanceYellow"></i>
- <span data-pull-refresh-label>Pull to refresh</span>
+<div id="pullToRefreshIndicator" role="status" aria-live="polite" aria-atomic="true">
+ <svg class="binance-loader" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <polygon class="b-diamond d-center" points="20,16 24,20 20,24 16,20"></polygon>
+  <polygon class="b-diamond d-top" points="20,6 24,10 20,14 16,10"></polygon>
+  <polygon class="b-diamond d-bottom" points="20,26 24,30 20,34 16,30"></polygon>
+  <polygon class="b-diamond d-left" points="10,16 14,20 10,24 6,20"></polygon>
+  <polygon class="b-diamond d-right" points="30,16 34,20 30,24 26,20"></polygon>
+ </svg>
+ <span class="pull-refresh-status" data-pull-refresh-label>Pull to refresh</span>
 </div>
 
 
@@ -3648,6 +3988,7 @@
       <button
         type="button"
         class="icon-btn w-[36px] h-[36px] rounded-full overflow-hidden"
+        onclick="openProfilePage()"
         style="background-color: #2b303a;"
         aria-label="Profile"
       >
@@ -4575,7 +4916,10 @@
     <form onsubmit="openHomeMarketSearch(event)">
      <label for="signedInMobileSearch" class="flex min-w-0 flex-1 items-center gap-2 text-binanceMuted">
       <i data-lucide="search" class="h-5 w-5 shrink-0"></i>
-      <input id="signedInMobileSearch" type="search" placeholder="#strategy" class="min-w-0 flex-1 bg-transparent outline-none placeholder:text-[#929baa]">
+      <div class="signed-in-mobile-search-field">
+       <input id="signedInMobileSearch" type="search" aria-label="Search crypto markets" placeholder="#strategy" class="min-w-0 bg-transparent outline-none">
+       <span class="signed-in-search-roller" aria-hidden="true"><span class="signed-in-search-roller-track"><span><span>🔥</span> BTC is trending now</span><span>AAL Stock is 2.91%</span><span>Search RESOLV markets</span><span>open ONE PIECE pack</span><span>ETH is trending now</span><span>AAPL Stock is trending now</span><span>Search XRP markets</span><span>SOL is trending now</span><span>TSLA Stock is trending now</span><span>open digital collectible pack</span><span><span>🔥</span> BTC is trending now</span></span></span>
+      </div>
       <button type="button" onclick="openMarketQrScanner()" aria-label="Scan QR code" title="Scan QR code" class="rounded p-1"><i data-lucide="scan-line" class="h-5 w-5"></i></button>
      </label>
     </form>
@@ -4613,19 +4957,36 @@
     <section id="signedHomeMarketCard" aria-label="Market prices">
      <nav id="signedHomeMarketCategories" role="tablist" aria-label="Market categories">
       <button type="button" data-home-category="favorites" aria-selected="false" onclick="setHomeMarketCategory('favorites')">Favorites</button>
-      <button type="button" data-home-category="hot" aria-selected="true" onclick="setHomeMarketCategory('hot')">HOT</button>
+      <button type="button" data-home-category="hot" aria-selected="true" onclick="setHomeMarketCategory('hot')">Hot</button>
+      <button type="button" data-home-category="tradfi" aria-selected="false" onclick="setHomeMarketCategory('tradfi')">TradFi</button>
       <button type="button" data-home-category="alpha" aria-selected="false" onclick="setHomeMarketCategory('alpha')">Alpha</button>
       <button type="button" data-home-category="new" aria-selected="false" onclick="setHomeMarketCategory('new')">New</button>
-      <button type="button" data-home-category="gainers" aria-selected="false" onclick="setHomeMarketCategory('gainers')">Gainers</button>
-      <button id="signedHomeMarketMenu" type="button" onclick="openMobileMarkets()" aria-label="All market categories"><i data-lucide="menu" class="h-5 w-5"></i></button>
+      <button type="button" data-home-category="crypto" aria-label="Crypto markets" aria-selected="false" onclick="setHomeMarketCategory('crypto')">C</button>
      </nav>
      <nav id="signedHomeMarketTypes" role="group" aria-label="Market product">
       <button type="button" data-home-market="spot" aria-pressed="true" onclick="setHomeMarketType('spot')">Crypto</button>
       <button type="button" data-home-market="futures" aria-pressed="false" onclick="setHomeMarketType('futures')">Futures</button>
+      <button type="button" data-home-market="stocks" aria-pressed="false" onclick="setHomeMarketType('stocks')">US Stocks</button>
+      <button type="button" onclick="openHeaderStocks()">bStocks</button>
      </nav>
-     <div class="signed-home-market-columns"><span>Name</span><span>Last Price</span><span>24h Chg%</span></div>
-     <div id="signedHomeMarketList" class="divide-y divide-binanceBorder"></div>
+     <div class="signed-home-market-columns"><span>Name</span><span>Last Price</span><span>24h chg%</span></div>
+     <div id="signedHomeMarketList"></div>
     </section>
+
+    <footer id="signedHomeMarketDrawer" aria-label="Market discovery drawer">
+     <div class="signed-home-market-drag-handle" aria-hidden="true"></div>
+     <nav class="signed-home-market-bottom-nav" aria-label="Market discovery pages">
+      <div class="signed-home-market-bottom-tabs">
+       <button type="button" data-home-drawer-tab="discover" aria-current="page" onclick="setHomeMarketDrawerTab('discover')">Discover</button>
+       <button type="button" data-home-drawer-tab="following" aria-current="false" onclick="setHomeMarketDrawerTab('following')">Following<span class="signed-home-market-notif-dot" aria-hidden="true"></span></button>
+       <button type="button" data-home-drawer-tab="stock" aria-current="false" onclick="setHomeMarketDrawerTab('stock')">Stock</button>
+       <button type="button" data-home-drawer-tab="leaderboard" aria-current="false" onclick="setHomeMarketDrawerTab('leaderboard')">Leaderboard</button>
+      </div>
+      <button type="button" class="signed-home-market-expand" aria-label="Expand markets" onclick="openHomeAllMarkets()">
+       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>
+      </button>
+     </nav>
+    </footer>
    </section>
 
    <div id="guestHomeContent" class="mx-auto max-w-[430px] space-y-4 md:grid md:max-w-7xl md:grid-cols-12 md:gap-6 md:space-y-0">
@@ -4732,7 +5093,7 @@
         <label class="relative inline-flex items-center">
          <span class="sr-only">Home balance display currency</span>
          <select id="homePortfolioCurrency" aria-label="Home balance display currency" onchange="setAssetsDisplayCurrency(this.value)" class="appearance-none bg-transparent pr-4 text-[10px] font-semibold text-binanceText outline-none" style="color-scheme: dark">
-          <option value="BTC">BTC</option><option value="ETH">ETH</option><option value="BNB">BNB</option><option value="USDT">USDT</option><option value="ETB">ETB</option>
+          <option value="BTC">BTC</option><option value="ETH">ETH</option><option value="BNB">BNB</option><option value="USDT">USDT</option><option value="ETB">ETB</option><option value="KES">KES</option>
          </select>
          <i data-lucide="chevron-down" class="pointer-events-none absolute right-0 h-3 w-3 text-binanceMuted"></i>
         </label>
@@ -5099,13 +5460,13 @@
   </div>
  </section>
 
+ <nav class="assets-section-tabs" aria-label="Assets sections">
+  <button type="button" data-assets-section="overview" onclick="setAssetsSection('overview')">Overview</button>
+  <button type="button" data-assets-section="funding" onclick="setAssetsSection('funding')">Funding</button>
+  <button type="button" data-assets-section="spot" onclick="setAssetsSection('spot')">Spot</button>
+  <button type="button" data-assets-section="futures" onclick="setAssetsSection('futures')">Futures</button>
+ </nav>
  <section id="assetsPage" data-pull-to-refresh class="overview-live-assets hidden min-h-0 flex-1 overflow-y-auto bg-binanceBg p-0 pb-24 md:p-6" aria-labelledby="assetsPageTitle">
-  <nav class="assets-section-tabs" aria-label="Assets sections">
-   <button type="button" data-assets-section="overview" onclick="setAssetsSection('overview')">Overview</button>
-   <button type="button" data-assets-section="funding" onclick="setAssetsSection('funding')">Funding</button>
-   <button type="button" data-assets-section="spot" onclick="setAssetsSection('spot')">Spot</button>
-   <button type="button" data-assets-section="futures" onclick="setAssetsSection('futures')">Futures</button>
-  </nav>
   <iframe id="assetsOverviewLiveFrame" src="./wallet-overview.html" title="Wallet overview"></iframe>
   <section id="guestAssetsContent" class="hidden mx-auto min-h-[65vh] max-w-md px-6 py-10 md:py-12" aria-labelledby="guestAssetsTitle">
    <div class="mx-auto w-full max-w-[372px]">
@@ -5137,7 +5498,7 @@
         <label class="relative inline-flex items-center">
          <span class="sr-only">Overview balance display currency</span>
          <select id="mobileAssetsOverviewCurrency" aria-label="Overview balance display currency" onchange="setAssetsDisplayCurrency(this.value)" class="appearance-none bg-transparent pr-4 text-xs font-semibold text-binanceMuted outline-none" style="color-scheme: dark">
-          <option value="BTC">BTC</option><option value="ETH">ETH</option><option value="BNB">BNB</option><option value="USDT">USDT</option><option value="ETB">ETB</option>
+          <option value="BTC">BTC</option><option value="ETH">ETH</option><option value="BNB">BNB</option><option value="USDT">USDT</option><option value="ETB">ETB</option><option value="KES">KES</option>
          </select>
          <i data-lucide="chevron-down" class="pointer-events-none absolute right-0 h-3 w-3 text-binanceMuted"></i>
         </label>
@@ -5186,6 +5547,7 @@
         <option value="BNB">BNB</option>
         <option value="USDT">USDT</option>
         <option value="ETB">ETB</option>
+        <option value="KES">KES</option>
        </select>
        <i data-lucide="chevron-down" class="pointer-events-none absolute right-0 h-3 w-3 text-binanceMuted"></i>
       </label>
@@ -5206,7 +5568,7 @@
       <label class="relative inline-flex items-center">
        <span class="sr-only">Funding balance display currency</span>
        <select id="mobileAssetsFundingCurrency" aria-label="Funding balance display currency" onchange="setAssetsDisplayCurrency(this.value)" class="appearance-none bg-transparent pr-4 text-xs font-semibold text-binanceText outline-none" style="color-scheme: dark">
-        <option value="BTC">BTC</option><option value="ETH">ETH</option><option value="BNB">BNB</option><option value="USDT">USDT</option><option value="ETB">ETB</option>
+        <option value="BTC">BTC</option><option value="ETH">ETH</option><option value="BNB">BNB</option><option value="USDT">USDT</option><option value="ETB">ETB</option><option value="KES">KES</option>
        </select>
        <i data-lucide="chevron-down" class="pointer-events-none absolute right-0 h-3 w-3 text-binanceMuted"></i>
       </label>
@@ -5254,7 +5616,7 @@
        <label class="relative inline-flex items-center">
         <span class="sr-only">Futures balance display currency</span>
         <select id="mobileAssetsFuturesDisplayCurrency" aria-label="Futures balance display currency" onchange="setAssetsDisplayCurrency(this.value)" class="appearance-none bg-transparent pr-4 text-xs font-semibold text-binanceMuted outline-none" style="color-scheme: dark">
-         <option value="BTC">BTC</option><option value="ETH">ETH</option><option value="BNB">BNB</option><option value="USDT">USDT</option><option value="ETB">ETB</option>
+         <option value="BTC">BTC</option><option value="ETH">ETH</option><option value="BNB">BNB</option><option value="USDT">USDT</option><option value="ETB">ETB</option><option value="KES">KES</option>
         </select>
         <i data-lucide="chevron-down" class="pointer-events-none absolute right-0 h-3 w-3 text-binanceMuted"></i>
        </label>
@@ -5431,24 +5793,22 @@
   </div>
  </section>
 
- <section id="withdrawalProcessingPage" class="hidden min-h-0 flex-1 overflow-y-auto bg-binanceBg px-4 py-8 pb-24 md:px-6" aria-labelledby="withdrawalProcessingTitle">
-  <div class="mx-auto max-w-xl">
-   <button type="button" onclick="openAppPage('assets')" class="mb-6 inline-flex items-center gap-2 text-xs font-semibold text-binanceMuted hover:text-white"><i data-lucide="arrow-left" class="h-4 w-4"></i>Back to assets</button>
-   <article class="rounded-xl border border-binanceBorder bg-binanceCard p-6 text-center sm:p-8">
-    <div id="withdrawalProcessingIcon" class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-binanceYellow/10 text-binanceYellow"><i data-lucide="loader-circle" class="h-7 w-7 animate-spin"></i></div>
-    <p id="withdrawalProcessingStatus" class="mt-5 text-[10px] font-bold uppercase tracking-[0.2em] text-binanceYellow">Withdrawal processing</p>
-    <h1 id="withdrawalProcessingTitle" class="mt-2 text-2xl font-bold text-white">Your withdrawal is processing</h1>
-    <p id="withdrawalProcessingDescription" class="mx-auto mt-3 max-w-md text-xs leading-relaxed text-binanceMuted">Your withdrawal request is being processed. The requested amount is reserved from your available balance.</p>
-    <div class="mt-6 rounded-lg border border-binanceBorder bg-binanceBg p-4 text-left">
-     <dl class="space-y-3 text-xs">
-      <div class="flex justify-between gap-4"><dt class="text-binanceMuted">Amount</dt><dd id="withdrawalProcessingAmount" class="font-mono font-semibold text-white">—</dd></div>
-      <div class="flex justify-between gap-4"><dt class="text-binanceMuted">Network</dt><dd id="withdrawalProcessingNetwork" class="text-right text-white">—</dd></div>
-      <div class="flex justify-between gap-4"><dt class="text-binanceMuted">Recipient address</dt><dd id="withdrawalProcessingAddress" class="max-w-[70%] break-all text-right font-mono text-white">—</dd></div>
-     </dl>
-    </div>
-    <button type="button" onclick="openAppPage('assets')" class="mt-5 w-full rounded-lg border border-binanceBorder py-3 text-xs font-semibold text-white hover:bg-binanceHover">Return to assets</button>
-   </article>
+ <section id="withdrawalProcessingPage" class="hidden min-h-0 flex flex-1 flex-col bg-[#1e2631] text-[#eaecef]" aria-labelledby="withdrawalProcessingTitle">
+  <header class="flex h-14 shrink-0 items-center px-4">
+   <button type="button" onclick="openAppPage('assets')" aria-label="Back to assets" class="flex h-10 w-10 items-center text-[#eaecef]"><i data-lucide="arrow-left" class="h-6 w-6"></i></button>
+  </header>
+  <div class="flex min-h-0 flex-1 flex-col items-center px-4 text-center">
+   <div id="withdrawalProcessingIcon" class="mt-9 flex h-[88px] w-[88px] items-center justify-center text-[#eaecef]" aria-hidden="true">
+    <img src="withdrawal-hourglass.png" alt="" class="h-[77px] w-[68px] object-contain">
+   </div>
+   <h1 id="withdrawalProcessingTitle" class="mt-8 text-xl font-semibold text-[#eaecef]">Withdrawal Processing</h1>
+   <p id="withdrawalProcessingAmount" class="mt-3.5 text-[28px] font-bold text-[#eaecef]">—</p>
+   <p class="mt-3.5 w-full whitespace-nowrap text-left text-sm leading-5"><span class="text-[#8993a3]">Estimated completion time:</span><span id="withdrawalProcessingEstimatedTime" class="text-[#eaecef]"> —</span></p>
+   <p id="withdrawalProcessingDescription" class="mt-1 max-w-[340px] text-sm leading-5 text-[#8993a3]">You will receive an email once withdrawal is completed. View history for the latest updates.</p>
   </div>
+  <footer class="shrink-0 px-4 pb-4">
+   <button type="button" onclick="openTradePage(); switchBottomTab('transactions')" class="h-[52px] w-full rounded-xl bg-[#f0b90b] text-[16px] font-semibold text-[#1e2631]">View History</button>
+  </footer>
  </section>
 
  <section id="profilePage" data-pull-to-refresh class="profile-design-page hidden flex-1 min-h-0 overflow-y-auto" aria-labelledby="profilePageTitle">
@@ -5617,24 +5977,20 @@
    <div class="history-selector-handle mb-5 h-1 w-10 rounded-full bg-[#474d57] mx-auto" aria-hidden="true"></div>
    <div class="history-selector-heading">
     <div>
-     <h2 id="mobileHistorySelectorTitle">History</h2>
-     <p>Choose which activity you want to review.</p>
+     <h2 id="mobileHistorySelectorTitle">Select History</h2>
     </div>
-    <button type="button" class="history-selector-close" onclick="closeMobileHistorySelector()" aria-label="Close history selector"><i data-lucide="x" class="h-4 w-4"></i></button>
    </div>
    <button id="mobileHistoryAssetsButton" type="button" onclick="selectMobileHistory('assets')" class="history-selector-option">
-    <span class="history-selector-option-icon"><i data-lucide="wallet" class="h-5 w-5"></i></span>
     <span class="history-selector-option-copy">
      <span class="history-selector-option-title">Assets</span>
-     <span class="history-selector-option-description">Deposits, withdrawals, transfers, conversions and more</span>
+    <span class="history-selector-option-description">Overall, Deposit, Withdraw, Fiat Buy &amp; Sell, Convert, Pay, Transfer, Distribution...</span>
     </span>
     <span class="history-selector-chevron" aria-hidden="true"></span>
    </button>
    <button type="button" onclick="selectMobileHistory('trades')" class="history-selector-option">
-    <span class="history-selector-option-icon"><i data-lucide="chart-candlestick" class="h-5 w-5"></i></span>
     <span class="history-selector-option-copy">
      <span class="history-selector-option-title">My Trades</span>
-     <span class="history-selector-option-description">Open orders, order history and trade history</span>
+    <span class="history-selector-option-description">Spot, Cross Margin, Isolated Margin, USDⓈ-M Futures, COIN-M Futures...</span>
     </span>
     <span class="history-selector-chevron" aria-hidden="true"></span>
    </button>
@@ -5686,19 +6042,116 @@
   </div>
  </div>
 
- <section id="addFundsPage" class="fixed inset-0 z-[90] hidden min-h-0 flex-col bg-binanceBg" role="dialog" aria-modal="true" aria-labelledby="addFundsTitle">
-  <header class="flex shrink-0 items-center gap-3 border-b border-binanceBorder px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-   <button type="button" onclick="closeAddFundsPage()" aria-label="Back" class="flex h-10 w-10 shrink-0 items-center justify-start text-white"><i data-lucide="arrow-left" class="h-5 w-5"></i></button>
-   <h1 id="addFundsTitle" class="text-base font-semibold text-white">Select asset to deposit</h1>
+ <section id="addFundsPage" class="fixed inset-0 z-[90] hidden min-h-0 flex-col bg-[#1e2631]" role="dialog" aria-modal="true" aria-labelledby="addFundsTitle">
+  <header class="relative flex h-14 shrink-0 items-center justify-center px-4 pt-[env(safe-area-inset-top)]">
+   <button type="button" onclick="closeAddFundsPage()" aria-label="Back" class="absolute left-4 flex h-10 w-10 items-center text-white"><i data-lucide="arrow-left" class="h-5 w-5"></i></button>
+   <h1 id="addFundsTitle" class="text-lg font-semibold text-white">Select Currency</h1>
+  </header>
+  <div class="relative mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+   <label class="mt-1 flex h-11 shrink-0 items-center gap-3 rounded-xl bg-[#272f3a] px-4 text-[#8993a3]">
+    <i data-lucide="search" class="h-4 w-4 shrink-0"></i>
+    <span class="sr-only">Search coins</span>
+    <input id="addFundsSearch" type="search" oninput="renderAddFundsAssets()" placeholder="Search Coins" class="min-w-0 flex-1 bg-transparent text-base text-white outline-none placeholder:text-[#8993a3]">
+   </label>
+   <div id="addFundsStatus" class="mt-2 hidden text-xs text-binanceMuted" role="status" aria-live="polite"></div>
+   <h2 id="addFundsLastUsedHeading" class="mt-6 shrink-0 text-sm font-medium text-[#e4e7ec]">Last Used</h2>
+   <div id="addFundsLastUsed" class="mt-3.5 shrink-0"></div>
+   <h2 class="mt-[22px] shrink-0 text-sm font-medium text-[#e4e7ec]">Trending</h2>
+   <div class="relative mt-1.5 min-h-0 flex-1 pr-5">
+    <div id="addFundsAssetList" class="h-full overflow-y-auto" aria-live="polite"></div>
+    <nav id="addFundsAlphabet" class="absolute right-0 -top-[72px] flex max-h-full flex-col items-center overflow-hidden text-[11px] leading-[1.4] text-[#8993a3]" aria-label="Currency index"></nav>
+   </div>
+  </div>
+ </section>
+
+ <section id="chooseNetworkPage" class="fixed inset-0 z-[91] hidden min-h-0 flex-col bg-[#1e2631]" role="dialog" aria-modal="true" aria-labelledby="chooseNetworkTitle">
+  <header class="relative flex h-14 shrink-0 items-center justify-center px-4 pt-[env(safe-area-inset-top)]">
+   <button type="button" onclick="closeChooseNetworkPage()" aria-label="Back to currency selection" class="absolute left-4 flex h-10 w-10 items-center text-white"><i data-lucide="arrow-left" class="h-5 w-5"></i></button>
+   <h1 id="chooseNetworkTitle" class="text-lg font-semibold text-white">Choose Network</h1>
   </header>
   <div class="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-   <label class="mt-4 flex shrink-0 items-center gap-2 rounded-lg border border-binanceBorder bg-binanceCard px-3 py-3 text-binanceMuted">
-    <i data-lucide="search" class="h-4 w-4 shrink-0"></i>
-    <span class="sr-only">Search assets</span>
-    <input id="addFundsSearch" type="search" oninput="renderAddFundsAssets()" placeholder="Search asset" class="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-binanceMuted">
-   </label>
-   <p class="mt-4 text-[10px] font-medium uppercase tracking-wide text-binanceMuted">Available deposit assets</p>
-   <div id="addFundsAssetList" class="mt-2 min-h-0 flex-1 divide-y divide-binanceBorder overflow-y-auto" aria-live="polite"></div>
+   <p class="mt-2.5 shrink-0 text-xs leading-5 text-[#8993a3]">Please only deposit via the networks shown on this page. If you deposit via another network, your assets may be lost.</p>
+   <div id="depositNetworkChoices" class="mt-4 min-h-0 flex-1 space-y-3 overflow-y-auto" aria-live="polite"></div>
+  </div>
+ </section>
+
+ <section id="depositAddressPage" class="fixed inset-0 z-[92] hidden min-h-0 flex-col bg-[#1f2630] text-[#eaecef]" role="dialog" aria-modal="true" aria-labelledby="depositAddressTitle">
+  <div class="mx-auto flex h-full min-h-0 w-full max-w-[412px] flex-col">
+   <div class="min-h-0 flex-1 overflow-y-auto px-4 pt-3.5 pb-6">
+    <header class="mb-3.5 flex h-12 items-center justify-between">
+     <button type="button" onclick="closeDepositAddressPage()" aria-label="Back to network selection" class="-ml-2 flex h-10 w-10 items-center justify-center rounded-full text-[#eaecef] hover:bg-[#29313d]">
+      <i data-lucide="arrow-left" class="h-6 w-6"></i>
+     </button>
+     <h1 id="depositAddressTitle" class="text-lg font-semibold tracking-tight">Deposit USDT</h1>
+     <div class="-mr-1 flex items-center gap-1">
+      <button type="button" onclick="showDepositAddressHelp()" aria-label="Deposit help" class="flex h-10 w-10 items-center justify-center rounded-full hover:bg-[#29313d]">
+       <i data-lucide="circle-help" class="h-5 w-5"></i>
+      </button>
+      <button type="button" onclick="openMobileAssetsHistory()" aria-label="Deposit history" class="flex h-10 w-10 items-center justify-center rounded-full hover:bg-[#29313d]">
+       <i data-lucide="history" class="h-5 w-5"></i>
+      </button>
+     </div>
+    </header>
+
+    <button type="button" onclick="returnToDepositNetworkSelection()" class="mb-3.5 flex w-full items-center justify-between rounded-xl bg-[#29313d] px-4 py-4 text-left transition hover:bg-[#2e3745] active:scale-[0.99]">
+     <span class="space-y-1.5">
+      <span class="block text-[13px] font-medium text-[#848e9c]">Network</span>
+      <span class="flex flex-wrap items-baseline gap-2">
+       <strong id="depositAddressNetworkCode" class="text-[19px] font-bold tracking-tight">BSC</strong>
+       <span id="depositAddressNetworkName" class="text-sm text-[#848e9c]">BNB Smart Chain (BEP20)</span>
+      </span>
+     </span>
+     <i data-lucide="chevron-right" class="h-5 w-5 shrink-0 text-[#848e9c]"></i>
+    </button>
+
+    <section class="mb-5 rounded-2xl bg-[#29313d] px-5 pt-7 pb-6">
+     <div class="mb-7 flex justify-center">
+      <div class="relative flex h-[206px] w-[206px] items-center justify-center rounded-2xl bg-white p-3 shadow-md">
+       <div id="depositAddressQr" class="h-full w-full"></div>
+       <p id="depositAddressQrFallback" class="absolute inset-3 flex items-center justify-center rounded text-center text-xs text-[#5e6673]">QR code unavailable</p>
+       <div id="depositAddressQrBadge" class="pointer-events-none absolute inset-0 hidden items-center justify-center" aria-hidden="true">
+        <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white p-1 shadow-sm">
+         <div class="flex h-full w-full items-center justify-center rounded-full bg-[#26a17b]">
+          <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+           <path d="M17.922 10.758c0-.508-1.883-.936-4.422-1.051V8.273h3.92V5.95H6.58v2.323h3.92v1.434c-2.539.115-4.422.543-4.422 1.051 0 .509 1.883.937 4.422 1.052v6.24h3v-6.24c2.539-.115 4.422-.543 4.422-1.052zm-5.922.742c-2.347 0-4.25-.283-4.25-.633 0-.313 1.53-.573 3.539-.622v.907h1.422v-.907c2.009.049 3.539.309 3.539.622 0 .35-1.903.633-4.25.633z"></path>
+          </svg>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+
+     <div class="flex items-center justify-between gap-3">
+      <div class="min-w-0 flex-1">
+       <button type="button" onclick="notify('Deposit address for Spot Wallet')" class="mb-2 inline-flex items-center gap-1 text-[13px] text-[#848e9c] transition hover:text-[#eaecef]">
+        <span>Deposit Address</span><i data-lucide="chevron-right" class="h-3.5 w-3.5"></i>
+       </button>
+       <p id="depositAddressPageValue" class="break-all text-[17px] font-medium leading-[1.45] tracking-[0.01em]"></p>
+       <p id="depositAddressUnavailable" class="hidden text-sm leading-5 text-[#f0b90b]" role="status"></p>
+       <p id="depositAddressPageMemo" class="mt-2 hidden break-all text-xs text-[#848e9c]"></p>
+      </div>
+      <button id="depositAddressCopyButton" type="button" onclick="copyActiveDepositAddress()" aria-label="Copy deposit address" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#333b47] text-[#eaecef] transition hover:bg-[#3e4755] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40">
+       <i data-lucide="copy" class="h-5 w-5"></i>
+      </button>
+     </div>
+    </section>
+
+    <section class="mb-5 space-y-4 px-0.5 text-sm">
+     <div class="flex items-center justify-between"><span class="text-[#848e9c]">Deposit to</span><span class="font-medium">Spot Wallet</span></div>
+     <div class="flex items-center justify-between"><span class="text-[#848e9c]">Minimum deposit</span><span id="depositAddressMinimum" class="font-medium">Varies</span></div>
+     <div class="flex items-center justify-between"><span class="text-[#848e9c]">Credited (Trading enabled)</span><span id="depositAddressCredited" class="font-medium">Varies by network</span></div>
+     <div class="flex items-center justify-between"><span class="text-[#848e9c]">Unlocked (Withdrawal enabled)</span><span id="depositAddressUnlocked" class="font-medium">Varies by network</span></div>
+    </section>
+
+    <ul class="list-inside list-disc space-y-2 px-0.5 text-[13px] text-[#848e9c] marker:text-[#848e9c]">
+     <li>Only deposit the selected asset using the selected network. Deposits sent through other networks may be lost.</li>
+     <li>Don't send NFTs to this address.</li>
+    </ul>
+   </div>
+
+   <div class="shrink-0 bg-[#1f2630] px-4 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+    <button id="depositAddressShareButton" type="button" onclick="shareActiveDepositAddress()" class="h-12 w-full rounded-[10px] bg-[#fcd535] text-base font-semibold text-[#181a20] shadow-lg transition hover:bg-[#f0c728] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50" disabled>Save and Share Address</button>
+   </div>
   </div>
  </section>
 
@@ -5848,54 +6301,98 @@
   </div>
  </div>
 
- <div id="withdrawModal" class="fixed inset-0 z-[70] flex hidden items-stretch justify-stretch bg-binanceBg" role="dialog" aria-modal="true" aria-labelledby="withdrawModalTitle">
-  <div class="flex h-full min-h-0 w-full max-h-none max-w-none flex-col overflow-hidden bg-binanceBg">
-   <div class="flex shrink-0 items-center gap-3 border-b border-binanceBorder px-4 py-3">
-    <button id="withdrawBackButton" type="button" onclick="backFromWithdrawal()" aria-label="Back" class="rounded p-1 text-binanceMuted hover:bg-binanceHover hover:text-white"><i data-lucide="arrow-left" class="h-5 w-5"></i></button>
-    <h3 id="withdrawModalTitle" class="flex-1 text-base font-semibold text-white">Select Asset</h3>
-    <button type="button" onclick="closeModal('withdrawModal')" aria-label="Close withdrawal" class="rounded p-1 text-xl leading-none text-binanceMuted hover:text-white">&times;</button>
-   </div>
-   <section id="withdrawAssetPicker" class="min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
-    <div class="flex items-center gap-2 text-sm font-medium text-white"><i data-lucide="wallet" class="h-4 w-4 text-binanceMuted"></i><span>Spot Wallet</span></div>
-    <div>
-     <h4 class="mb-3 text-xs font-medium text-binanceMuted">Coin List</h4>
-     <label class="relative mb-3 block">
-      <i data-lucide="search" class="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-binanceMuted"></i>
-      <input id="withdrawAssetSearch" type="search" oninput="renderWithdrawalAssetPicker()" placeholder="Search asset" class="w-full rounded-lg border border-binanceBorder bg-binanceBg py-2.5 pl-9 pr-3 text-xs text-white outline-none focus:border-binanceYellow">
-     </label>
-     <div id="withdrawAssetList" class="divide-y divide-binanceBorder" aria-label="Assets available to withdraw"></div>
+ <div id="withdrawModal" class="fixed inset-0 z-[70] hidden flex-col bg-[#1e2631] text-[#eaecef]" role="dialog" aria-modal="true" aria-labelledby="withdrawModalTitle">
+  <div class="mx-auto flex h-full min-h-0 w-full max-w-[412px] flex-col">
+   <header class="relative flex h-14 shrink-0 items-center justify-center px-4">
+    <button id="withdrawBackButton" type="button" onclick="backFromWithdrawal()" aria-label="Back" class="absolute left-4 flex h-10 w-10 items-center text-[#eaecef]"><i data-lucide="arrow-left" class="h-6 w-6"></i></button>
+    <h3 id="withdrawModalTitle" class="text-xl font-semibold text-white">Select Asset</h3>
+    <div id="withdrawReviewTitleGroup" class="absolute left-1/2 hidden -translate-x-1/2 items-center gap-2 whitespace-nowrap">
+     <span id="withdrawReviewAssetIcon" class="flex h-6 w-6 items-center justify-center"></span>
+     <span id="withdrawReviewTitleText" class="text-xl font-semibold text-white"></span>
     </div>
+    <button id="withdrawSearchButton" type="button" onclick="toggleWithdrawalAssetSearch()" aria-label="Search assets" aria-expanded="false" aria-controls="withdrawAssetSearch" class="absolute right-4 flex h-10 w-10 items-center justify-end text-[#eaecef]"><i data-lucide="search" class="h-6 w-6"></i></button>
+    <div id="withdrawHeaderActions" class="absolute right-4 hidden items-center gap-5 text-[#eaecef]">
+     <button type="button" onclick="openSupportChat()" aria-label="Withdrawal help" class="flex h-10 w-8 items-center justify-center"><i data-lucide="circle-help" class="h-6 w-6"></i></button>
+     <button type="button" onclick="openTradePage(); switchBottomTab('transactions')" aria-label="Withdrawal history" class="flex h-10 w-8 items-center justify-center"><i data-lucide="history" class="h-6 w-6"></i></button>
+    </div>
+   </header>
+   <section id="withdrawAssetPicker" class="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
+    <div class="mt-3 flex items-center gap-3 text-[16px] font-medium text-white">
+     <i data-lucide="wallet" class="h-5 w-5 text-[#eaecef]"></i>
+     <span>Spot + Funding + Earn Flexible</span>
+     <i data-lucide="chevron-down" class="h-4 w-4 text-[#eaecef]"></i>
+    </div>
+    <label id="withdrawAssetSearchWrap" class="relative mt-4 hidden">
+     <i data-lucide="search" class="pointer-events-none absolute left-3 top-3 h-4 w-4 text-binanceMuted"></i>
+     <input id="withdrawAssetSearch" type="search" oninput="renderWithdrawalAssetPicker()" placeholder="Search asset" class="w-full rounded-lg border border-binanceBorder bg-binanceBg py-2.5 pl-9 pr-3 text-sm text-white outline-none focus:border-binanceYellow">
+    </label>
+    <h4 class="mt-9 text-base font-medium text-[#e4e7ec]">Last Used</h4>
+    <div id="withdrawLastUsed" class="mt-1.5"></div>
+    <h4 class="mt-8 text-base font-semibold text-[#e4e7ec]">Coin List</h4>
+    <div id="withdrawAssetList" class="mt-2" aria-label="Assets available to withdraw"></div>
    </section>
-   <section id="withdrawForm" class="hidden min-h-0 space-y-3 overflow-y-auto p-4">
+   <section id="withdrawForm" class="hidden min-h-0 flex flex-1 flex-col overflow-y-auto">
     <input id="withdrawAsset" type="hidden">
-    <div class="flex items-center justify-between rounded-lg border border-binanceBorder bg-binanceBg p-3">
-     <div class="flex items-center gap-2.5">
-      <span id="withdrawSelectedAssetIcon" class="flex h-8 w-8 items-center justify-center rounded-full bg-binanceHover text-xs font-bold text-white">—</span>
-      <div><div id="withdrawSelectedAssetSymbol" class="text-xs font-semibold text-white">—</div><div id="withdrawSelectedAssetName" class="text-[9px] text-binanceMuted">Spot Wallet</div></div>
+    <div id="withdrawAddressStep" class="min-h-0 flex-1 overflow-y-auto px-4 pt-6">
+     <div class="relative inline-flex h-[34px] items-center rounded-xl bg-[#272f3a] pl-3 pr-4 text-[#8993a3]">
+      <i data-lucide="globe-2" class="mr-2 h-4 w-4 shrink-0"></i>
+      <button id="withdrawNetworkTrigger" type="button" onclick="openWithdrawalNetworkPage()" aria-label="Select withdrawal network" aria-haspopup="dialog" aria-controls="withdrawNetworkPage" class="flex h-full min-w-0 max-w-[220px] items-center gap-1 text-left text-[13px] outline-none">
+       <span id="withdrawNetworkLabel" class="truncate">Select Network</span>
+       <i data-lucide="chevron-down" class="h-3.5 w-3.5 shrink-0"></i>
+      </button>
+      <select id="withdrawNetwork" aria-label="Selected withdrawal network" aria-hidden="true" tabindex="-1" onchange="updateWithdrawalAddressNextButton()" class="hidden">
+       <option value="">Select Network</option>
+      </select>
      </div>
-     <button type="button" onclick="showWithdrawalAssetPicker()" class="text-[10px] font-semibold text-binanceYellow hover:underline">Change</button>
+     <input id="withdrawAddress" type="text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Address" aria-label="Recipient address" oninput="updateWithdrawalAddressNextButton()" class="mt-10 block w-full bg-transparent text-[48px] leading-[1.15] text-[#eaecef] outline-none placeholder:text-[#77808f]">
+     <div class="mt-4 flex flex-wrap items-center gap-2">
+      <button type="button" onclick="notify('No saved withdrawal addresses')" class="inline-flex h-[34px] items-center gap-1.5 rounded-lg bg-[#272f3a] px-3 text-[13px] font-medium text-[#eaecef]"><i data-lucide="circle-user-round" class="h-[17px] w-[17px]"></i>Address book</button>
+      <button type="button" onclick="pasteWithdrawalAddress()" class="inline-flex h-[34px] items-center gap-1.5 rounded-lg bg-[#272f3a] px-3 text-[13px] font-medium text-[#eaecef]"><i data-lucide="copy" class="h-[17px] w-[17px]"></i>Paste</button>
+      <button type="button" onclick="notify('Address scanning is not available in this preview')" class="inline-flex h-[34px] items-center gap-1.5 rounded-lg bg-[#272f3a] px-3 text-[13px] font-medium text-[#eaecef]"><i data-lucide="scan-line" class="h-[17px] w-[17px]"></i>Scan</button>
+     </div>
     </div>
-    <div class="flex items-center justify-between rounded-lg border border-binanceBorder bg-binanceBg p-3">
-     <span class="text-[10px] text-binanceMuted">Available to withdraw</span>
-     <span id="withdrawAvailableBalance" class="font-mono text-xs font-semibold text-white">—</span>
+    <div id="withdrawAmountStep" class="hidden min-h-0 flex-1 overflow-y-auto px-4 pt-5">
+     <button type="button" onclick="notify('One-time withdrawals only in this preview')" class="inline-flex h-[34px] items-center gap-2 rounded-xl bg-[#272f3a] px-3 text-[13px] font-medium text-[#e4e7ec]">One Time<i data-lucide="chevron-down" class="h-4 w-4"></i></button>
+     <div class="mt-6 text-right text-[13px] text-[#8993a3]"><span class="underline decoration-dotted underline-offset-4">Available</span><span class="ml-2" id="withdrawReviewAvailable">—</span></div>
+     <div class="mt-3 flex items-center gap-2">
+      <input id="withdrawAmount" type="number" min="0" step="any" placeholder="0" aria-label="Receive amount" oninput="updateWithdrawalReview()" class="min-w-0 flex-1 bg-transparent text-[36px] leading-tight text-[#eaecef] outline-none">
+      <span id="withdrawReviewAsset" class="shrink-0 text-[36px] leading-tight text-[#77808f]">—</span>
+      <button type="button" onclick="setWithdrawalMaximum()" class="h-[34px] rounded-xl bg-[#272f3a] px-3 text-[13px] font-semibold text-[#e4e7ec]">Max</button>
+     </div>
+     <p id="withdrawReviewFiat" class="mt-1 text-[13px] text-[#8993a3]">≈ —</p>
+     <div class="mt-2 border-t border-[#343b46]"></div>
+     <div class="mt-2 space-y-3 text-[15px]">
+      <div class="flex items-center justify-between gap-4"><span class="text-[#8993a3]">Send</span><span id="withdrawReviewSend" class="text-right font-semibold text-[#e4e7ec]">—</span></div>
+      <div class="flex items-center justify-between gap-4"><span class="text-[#8993a3] underline decoration-dotted underline-offset-4">Network fee</span><span id="withdrawReviewFee" class="text-right text-[#e4e7ec]">—</span></div>
+      <div class="flex items-center justify-between gap-4"><span class="flex items-center gap-2 text-[#8993a3]">Receive<span class="flex h-6 w-6 items-center justify-center rounded-full bg-[#514b2a] text-[#f0b90b]"><i data-lucide="arrow-down-up" class="h-3.5 w-3.5"></i></span></span><span id="withdrawReviewReceive" class="text-right text-lg font-semibold text-[#e4e7ec]">—</span></div>
+     </div>
+     <div id="withdrawFirstAddressWarning" class="mt-4 flex gap-2 rounded-3xl bg-[#37372f] p-3 text-[13px] leading-[1.35] text-[#e4e7ec]">
+      <i data-lucide="circle-alert" class="mt-0.5 h-4 w-4 shrink-0"></i>
+      <p>You haven't withdrawn funds from this address recently. Please try withdrawing a small amount first to verify that the address information is correct. <span class="text-[#f0b90b]">Minimum Amount</span></p>
+     </div>
+     <div class="flex justify-center py-5 text-[#77808f]"><i data-lucide="chevron-down" class="h-5 w-5"></i></div>
     </div>
-    <div>
-     <label for="withdrawNetwork" class="mb-1 block text-[10px] text-binanceMuted">Network</label>
-     <select id="withdrawNetwork" class="w-full rounded border border-binanceBorder bg-binanceBg p-2.5 font-mono text-xs text-white"></select>
+    <div class="shrink-0 px-4 pb-4 pt-3">
+     <button id="withdrawNextButton" type="button" onclick="advanceWithdrawalAddressStep()" disabled class="h-[52px] w-full rounded-xl bg-[#f0b90b] text-[16px] font-semibold text-[#1e2631] opacity-35 disabled:cursor-not-allowed">Next</button>
+     <button id="withdrawSubmitButton" type="button" onclick="withdrawDemoFunds()" class="hidden h-[52px] w-full rounded-xl bg-[#f0b90b] text-[16px] font-semibold text-[#1e2631]">Withdraw</button>
     </div>
-    <div>
-     <label for="withdrawAddress" class="mb-1 block text-[10px] text-binanceMuted">Recipient Address</label>
-     <input id="withdrawAddress" placeholder="Recipient address" class="w-full rounded border border-binanceBorder bg-binanceBg p-2.5 font-mono text-xs text-white">
-    </div>
-    <div>
-     <label for="withdrawAmount" class="mb-1 block text-[10px] text-binanceMuted">Amount</label>
-     <input id="withdrawAmount" type="number" min="0" step="any" placeholder="0.00" class="w-full rounded border border-binanceBorder bg-binanceBg p-2.5 font-mono text-xs text-white">
-    </div>
-    <p class="hidden text-center text-[9px] leading-relaxed text-binanceMuted">Simulated withdrawal only · no funds are sent</p>
-    <button type="button" onclick="withdrawDemoFunds()" class="w-full rounded bg-binanceYellow py-2.5 font-bold text-xs text-binanceBg hover:bg-binanceYellowHover">Submit Withdrawal</button>
    </section>
   </div>
  </div>
+
+ <section id="withdrawNetworkPage" class="fixed inset-0 z-[91] hidden min-h-0 flex-col bg-[#1e2631] text-[#eaecef]" role="dialog" aria-modal="true" aria-labelledby="withdrawNetworkTitle">
+  <div class="mx-auto flex h-full min-h-0 w-full max-w-[412px] flex-col">
+   <header class="relative flex h-14 shrink-0 items-center justify-center px-4 pt-[env(safe-area-inset-top)]">
+    <button type="button" onclick="closeWithdrawalNetworkPage()" aria-label="Back to withdrawal" class="absolute left-4 flex h-10 w-10 items-center text-[#eaecef]"><i data-lucide="arrow-left" class="h-6 w-6"></i></button>
+    <h1 id="withdrawNetworkTitle" class="text-xl font-medium text-[#eaecef]">Choose Network</h1>
+    <button type="button" onclick="notify('Choose the network supported by the recipient address. Sending assets on the wrong network may result in loss.')" aria-label="Network selection information" class="absolute right-4 flex h-10 w-10 items-center justify-end text-[#eaecef]"><i data-lucide="info" class="h-5 w-5"></i></button>
+   </header>
+   <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3">
+    <div id="withdrawNetworkChoices" class="space-y-3" aria-live="polite"></div>
+    <p class="mt-3 text-[13px] leading-6 text-[#8993a3]">Ensure the network matches the withdrawal address and the deposit platform supports it, or assets may be lost.</p>
+   </div>
+  </div>
+ </section>
 
  <div id="p2pModal" class="fixed inset-0 bg-black/80 flex items-center justify-center hidden z-50 p-4">
   <div class="bg-binanceCard border border-binanceBorder rounded-lg max-w-5xl w-full max-h-[92vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
@@ -6758,6 +7255,7 @@
  <div id="toast" class="fixed right-4 bottom-4 px-3 py-2 rounded bg-binanceCard border border-binanceBorder text-white text-xs font-mono shadow-xl opacity-0 pointer-events-none transition-all duration-200 z-[60]"></div>
 
  <script>
+  const KES_PER_USD_ESTIMATE = 129;
   const DEPOSIT_NETWORK_OPTIONS = [
    'Algorand',
    'Aptos',
@@ -6950,6 +7448,29 @@
   }));
   const TOP_CRYPTO_MARKET_CAP_ASSETS = ['BTC', 'ETH', 'XRP', 'BNB', 'SOL'];
   const LIVE_MARKET_ASSETS = new Set(CRYPTO_MARKET_CATALOG.map(({ asset }) => asset));
+  const ADD_FUNDS_CURRENCY_CATALOG = [
+   { asset: 'USD', name: 'USD', type: 'money' },
+   { asset: 'EUR', name: 'Euro', type: 'money' },
+   { asset: 'BTC', name: 'Bitcoin', type: 'crypto' },
+   { asset: 'ETH', name: 'Ethereum', type: 'crypto' },
+   { asset: 'USDT', name: 'TetherUS', type: 'crypto' },
+   { asset: 'BNB', name: 'BNB', type: 'crypto' },
+   { asset: '0G', name: '0G', type: 'crypto' }
+  ];
+  const DEPOSIT_NETWORK_PRESENTATION = {
+   'BNB Smart Chain (BEP-20)': { code: 'BSC', name: 'BNB Smart Chain (BEP20)', icon: 'BNB', usdtMinimum: '>0.01 USDT', usdtArrival: '1 min', usdtConfirmations: 1 },
+   'Tron (TRC-20)': { code: 'TRX', name: 'Tron (TRC20)', icon: 'TRX', usdtMinimum: '>0.01 USDT', usdtArrival: '1 min' },
+   'Ethereum (ERC-20)': { code: 'ETH', name: 'Ethereum (ERC20)', icon: 'ETH', usdtMinimum: '>0.001 USDT', usdtArrival: '2 mins' },
+   'Plasma': { code: 'PLASMA', name: 'Plasma', color: '#14372d', usdtMinimum: '>0.000001 USDT', usdtArrival: '1 min' },
+   'Solana': { code: 'SOL', name: 'Solana', icon: 'SOL', usdtMinimum: '>0.001 USDT', usdtArrival: '1 min' },
+   'Polygon PoS': { code: 'POL', name: 'Polygon POS', color: '#8247e5', usdtMinimum: '>0.02 USDT', usdtArrival: '1 min' }
+  };
+  const WITHDRAWAL_NETWORK_PRESENTATION = {
+   SOL: [
+    { network: 'BNB Smart Chain (BEP-20)', code: 'BSC', name: 'BNB Smart Chain (BEP20)', icon: 'BNB', fee: 0.00023, minimum: 0.00046, arrival: '≈ 1 mins' },
+    { network: 'Solana', code: 'SOL', name: 'Solana', icon: 'SOL', fee: 0.001, minimum: 0.01, arrival: '≈ 1 mins' }
+   ]
+  };
   const SPOT_MARKET_BY_SYMBOL = new Map();
   const TRADFI_BINANCE_SYMBOLS = {
    SPY: 'SPYUSDT',
@@ -7278,16 +7799,6 @@
     (previousUser && Array.isArray(previousUser.notifications)? previousUser.notifications: [])
      .map((item) => [item.id, `${item.title}|${item.message}`])
    );
-   const oldTransactions = new Map(
-    (previousUser && Array.isArray(previousUser.transactions)? previousUser.transactions: [])
-     .filter((item) => item)
-     .map((item) => [String(item.id ?? JSON.stringify(item)), item.status || ''])
-   );
-   const oldOrders = new Map(
-    (previousUser && Array.isArray(previousUser.orderHistory)? previousUser.orderHistory: [])
-     .filter((item) => item && item.id !== undefined && item.id !== null)
-     .map((item) => [String(item.id), item.status || ''])
-   );
    state.currentUser = user;
    const wallet = migrateLegacyWallet(user.wallet || createDefaultWallet());
    if (wallet !== user.wallet) user.wallet = wallet;
@@ -7312,50 +7823,7 @@
    const changedNotifications = user.notifications.filter((item) =>
     oldNotifications.get(item.id) !== `${item.title}|${item.message}`
    );
-   changedNotifications.forEach((item) => {
-    notify(item.message || item.title);
-    if (previousUser) {
-     notifyAndroidAccountActivity(
-      `notification:${item.id}`,
-      item.title || 'Account activity',
-      item.message || item.title || 'Your account was updated.'
-     );
-    }
-   });
-   if (!previousUser) return;
-   user.transactions.forEach((item) => {
-    if (!item) return;
-    const transactionKey = String(item.id ?? JSON.stringify(item));
-    const status = item.status || '';
-    if (oldTransactions.has(transactionKey) && oldTransactions.get(transactionKey) === status) return;
-    const amount = Number(item.amount);
-    const amountText = Number.isFinite(amount) && amount !== 0 && typeof item.asset === 'string'
-     ? `${Math.abs(amount).toLocaleString('en-US', { maximumFractionDigits: 8 })} ${item.asset}`
-     : '';
-    const message = [amountText, item.pair, status].filter(Boolean).join(' · ')
-     || 'A transaction was recorded in your account.';
-    const relatedNotification = changedNotifications.some((notification) => {
-     const text = `${notification.title || ''} ${notification.message || ''}`.toLowerCase();
-     return amountText && text.includes(item.asset.toLowerCase()) && text.includes(amountText.split(' ')[0]);
-    });
-    if (relatedNotification) return;
-    notifyAndroidAccountActivity(
-     `transaction:${transactionKey}:${status}`,
-     item.type || 'Account activity',
-     message
-    );
-   });
-   (Array.isArray(user.orderHistory)? user.orderHistory: []).forEach((item) => {
-    if (!item || item.id === undefined || item.id === null) return;
-    const orderKey = String(item.id);
-    const status = item.status || 'Updated';
-    if (oldOrders.has(orderKey) && oldOrders.get(orderKey) === status) return;
-    notifyAndroidAccountActivity(
-     `order:${orderKey}:${status}`,
-     `${item.side || 'Trade'} order ${status.toLowerCase()}`,
-     `${item.pair || 'Market'} · ${item.type || 'Order'}`
-    );
-   });
+   changedNotifications.forEach((item) => notify(item.message || item.title));
   }
 
   async function refreshSignedInAccount() {
@@ -7986,9 +8454,16 @@
 
    return {
     visible,
+    displayCurrency: state.assetsDisplayCurrency,
     totalBtc: portfolioValue / btcPrice,
     totalValue: portfolioValue,
-    fiatText: visible? `≈${formatMoney(portfolioValue)}`: '≈••••••',
+    kesPerUsd: KES_PER_USD_ESTIMATE,
+    currencyPrices: {
+     BTC: priceFor('BTC'),
+     ETH: priceFor('ETH'),
+     BNB: priceFor('BNB')
+    },
+    fiatText: visible? `≈ ${formatHomeFiatEstimate(portfolioValue)}`: '≈••••••',
     pnlText: visible
      ? `${portfolioChange >= 0? '+': '−'}${signedHomeMoney.format(Math.abs(portfolioChange))} (${portfolioChangePercent >= 0? '+': ''}${portfolioChangePercent.toFixed(2)}%)`
      : '••••••',
@@ -8001,6 +8476,17 @@
       total: Number(balance.total || 0),
       valueBtc: balance.estimatedValue / btcPrice,
       fiatText: formatMoney(balance.estimatedValue)
+     })),
+    recentTransactions: (Array.isArray(user?.transactions)? user.transactions: [])
+     .filter((transaction) => transaction && /deposit|withdraw|balance credit/i.test(String(transaction.type || '')))
+     .slice(0, 2)
+     .map((transaction) => ({
+      type: /balance credit/i.test(String(transaction.type || ''))? 'Crypto deposit': String(transaction.type || 'Transaction'),
+      amount: Number(transaction.amount),
+      asset: String(transaction.asset || ''),
+      status: String(transaction.status || ''),
+      time: String(transaction.time || ''),
+      network: String(transaction.network || '')
      }))
    };
   }
@@ -8827,13 +9313,14 @@
   }
 
   function setAssetsDisplayCurrency(currency) {
-   const supportedCurrencies = ['BTC', 'ETH', 'BNB', 'USDT', 'ETB'];
+   const supportedCurrencies = ['BTC', 'ETH', 'BNB', 'USDT', 'ETB', 'KES'];
    if (!supportedCurrencies.includes(currency)) {
-    notify('Choose BTC, ETH, BNB, USDT, or ETB');
+    notify('Choose BTC, ETH, BNB, USDT, ETB, or KES');
     renderAssetsPage();
     return;
    }
    state.assetsDisplayCurrency = currency;
+   saveDemoState();
    renderAssetsPage();
    renderUserHomeDashboard();
   }
@@ -8891,6 +9378,20 @@
    const iconKey = symbol.toLowerCase().replace(/[^a-z0-9]/g, '');
    const safeSymbol = escapeHTML(symbol);
    return `<span class="relative flex ${size} shrink-0 items-center justify-center overflow-hidden rounded-full bg-binanceHover text-xs font-bold text-white"><span aria-hidden="true">${escapeHTML(symbol.slice(0, 1) || '?')}</span>${iconKey? `<img src="https://assets.coincap.io/assets/icons/${iconKey}@2x.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="absolute inset-0 h-full w-full object-cover" onerror="this.remove()">`: ''}<span class="sr-only">${safeSymbol}</span></span>`;
+  }
+
+  function homeMarketIconMarkup(asset) {
+   const symbol = String(asset || '').toUpperCase();
+   if (symbol === 'BNB') {
+    return `<svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none"><circle cx="16" cy="16" r="16" fill="#F0B90B"/><path d="M16 7.5L19.6 11.1L18.2 12.5L16 10.3L13.8 12.5L12.4 11.1L16 7.5Z" fill="#fff"/><path d="M10.4 13.1L11.8 14.5L9.6 16.7L11.8 18.9L10.4 20.3L6.8 16.7L10.4 13.1Z" fill="#fff"/><path d="M21.6 13.1L25.2 16.7L21.6 20.3L20.2 18.9L22.4 16.7L20.2 14.5L21.6 13.1Z" fill="#fff"/><path d="M16 25.9L12.4 22.3L13.8 20.9L16 23.1L18.2 20.9L19.6 22.3L16 25.9Z" fill="#fff"/><path d="M16 13.9L18.8 16.7L16 19.5L13.2 16.7L16 13.9Z" fill="#fff"/></svg>`;
+   }
+   if (symbol === 'BTC') {
+    return `<svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none"><circle cx="16" cy="16" r="16" fill="#F7931A"/><g transform="rotate(14 16 16)"><path d="M13 8.5V23.5M16.5 8.5V23.5" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/><path d="M11.5 11H18.2C19.8 11 21 12 21 13.5C21 15 19.8 15.9 18.2 15.9H12.8H18.8C20.5 15.9 21.8 16.9 21.8 18.6C21.8 20.3 20.5 21.3 18.8 21.3H11.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+   }
+   if (symbol === 'ETH') {
+    return `<svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none"><circle cx="16" cy="16" r="16" fill="#627EEA"/><path d="M16 6.5L10.2 16.2L16 19.6L21.8 16.2L16 6.5Z" fill="#fff" fill-opacity=".95"/><path d="M16 20.9L10.2 17.5L16 25.5L21.8 17.5L16 20.9Z" fill="#fff" fill-opacity=".82"/></svg>`;
+   }
+   return assetIconMarkup(symbol, 'h-8 w-8');
   }
 
   function renderAssetsPage() {
@@ -8962,15 +9463,17 @@
    const pending = user && Array.isArray(user.balanceJobs)? user.balanceJobs.filter((job) => job.status === 'Processing').length: 0;
    const visible = state.homeBalancesVisible;
    const mask = '••••••';
-   const supportedDisplayCurrencies = ['BTC', 'ETH', 'BNB', 'USDT', 'ETB'];
+   const supportedDisplayCurrencies = ['BTC', 'ETH', 'BNB', 'USDT', 'ETB', 'KES'];
    const displayCurrency = supportedDisplayCurrencies.includes(state.assetsDisplayCurrency)
     ? state.assetsDisplayCurrency: 'BTC';
    state.assetsDisplayCurrency = displayCurrency;
-   const displayDecimals = displayCurrency === 'BTC'? 8: ['USDT', 'ETB'].includes(displayCurrency)? 2: 6;
+   const displayDecimals = displayCurrency === 'BTC'? 8: ['USDT', 'ETB', 'KES'].includes(displayCurrency)? 2: 6;
    const etbRateAvailable = Number.isFinite(state.usdEtbRate) && state.usdEtbRate > 0;
    const convertFromUsdt = (value) => displayCurrency === 'ETB'
     ? etbRateAvailable? Number(value || 0) * state.usdEtbRate: NaN
-    : Number(value || 0) / Math.max(priceFor(displayCurrency), 1);
+    : displayCurrency === 'KES'
+     ? Number(value || 0) * KES_PER_USD_ESTIMATE
+     : Number(value || 0) / Math.max(priceFor(displayCurrency), 1);
    const formatDisplayAmount = (value) => {
     const converted = convertFromUsdt(value);
     return Number.isFinite(converted)? converted.toLocaleString('en-US', {
@@ -9432,12 +9935,27 @@
   }
 
   function setHomeMarketCategory(category) {
-   if (!['favorites', 'hot', 'gainers', 'tradfi', 'alpha', 'new'].includes(category)) return;
+   if (!['favorites', 'hot', 'gainers', 'tradfi', 'alpha', 'new', 'crypto'].includes(category)) return;
    state.homeMarketCategory = category;
    if (category === 'tradfi') state.homeMarketType = 'stocks';
    else if (state.homeMarketType === 'stocks') state.homeMarketType = 'spot';
    renderUserHomeDashboard();
    saveDemoState();
+  }
+
+  function setHomeMarketDrawerTab(tab) {
+   if (!['discover', 'following', 'stock', 'leaderboard'].includes(tab)) return;
+   if (tab === 'leaderboard') {
+    notify('Leaderboard is not available in this view.');
+    return;
+   }
+   document.querySelectorAll('[data-home-drawer-tab]').forEach((button) => {
+    const active = button.dataset.homeDrawerTab === tab;
+    button.setAttribute('aria-current', active? 'page': 'false');
+   });
+   if (tab === 'discover') setHomeMarketCategory('hot');
+   else if (tab === 'following') setHomeMarketCategory('favorites');
+   else setHomeMarketType('stocks');
   }
 
   function getHomeMarketRows() {
@@ -9477,9 +9995,31 @@
      rows = rows.filter((market) => ['SOL', 'XRP', 'DOGE'].includes(market.asset));
     } else if (state.homeMarketCategory === 'new') {
      rows = rows.filter((market) => ['ADA', 'AVAX', 'BNB'].includes(market.asset));
+    } else if (state.homeMarketCategory === 'crypto') {
+     rows = rows.slice(0, 5);
     }
    }
    return rows;
+  }
+
+  function formatHomeMarketQuotePrice(value) {
+   if (!Number.isFinite(value) || value <= 0) return '—';
+   const precision = value >= 1? 2: value >= 0.01? 5: 8;
+   return new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: precision,
+    maximumFractionDigits: precision
+   }).format(value);
+  }
+
+  function formatHomeMarketKesPrice(value) {
+   const kesValue = value * KES_PER_USD_ESTIMATE;
+   return Number.isFinite(kesValue) && kesValue > 0
+    ? `KSh ${kesValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    : '—';
+  }
+
+  function formatHomeFiatEstimate(value) {
+   return value > 0? formatHomeMarketKesPrice(value): 'KSh 0.00';
   }
 
   function renderHomeMarkets() {
@@ -9537,10 +10077,41 @@
       <span data-home-quote-change="${escapeHTML(market.asset)}" class="min-w-[4.5rem] rounded px-1.5 py-1.5 text-right font-mono text-[10px] font-medium text-white ${hasChange? positive? 'bg-binanceGreen': 'bg-binanceRed': 'bg-binanceHover'}">${hasChange? `${positive? '+': ''}${market.change.toFixed(2)}%`: '—'}</span>
      </button>`;
    }).join(''): `<div class="p-6 text-center text-[10px] text-binanceMuted">${state.homeMarketCategory === 'favorites'? 'No favorite markets yet. Save a pair from Markets to see it here.': 'No markets available in this selection.'}</div>`;
-   ['homeMarketList', 'guestHomeMarketList', 'signedHomeMarketList'].forEach((id) => {
+   const flameIcon = state.homeMarketCategory === 'hot' && state.homeMarketType === 'spot'
+    ? `<svg class="signed-home-market-flame" aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M8.5 1.5C8.5 1.5 12.5 5 12.5 9.2C12.5 11.9 10.5 14 8 14C5.5 14 3.5 11.9 3.5 9.2C3.5 7.4 4.5 5.8 5.6 4.7C5.6 6 6.4 6.6 6.4 6.6C6.4 6.6 6.2 3.8 8.5 1.5Z" fill="#F0B90B"/><path d="M8 7.5C8 7.5 10.2 9.4 10.2 11.2C10.2 12.5 9.2 13.5 8 13.5C6.8 13.5 5.8 12.5 5.8 11.2C5.8 9.9 7 8.5 8 7.5Z" fill="#262E3A"/></svg>`
+    : '';
+   const signedMarkup = marketRows.length? marketRows.map((market) => {
+    const hasChange = Number.isFinite(market.change);
+    const positive = hasChange && market.change >= 0;
+    const pair = `${market.asset}${state.homeMarketType === 'stocks'? 'USD': 'USDT'}`;
+    const openMarket = state.homeMarketType === 'futures'
+     ? `openFuturesPair('${pair}', demoMarketPrice('${market.asset}'), '${market.asset}')`
+     : state.homeMarketType === 'stocks'
+      ? `openHomeStockMarket('${market.asset}')`
+      : `openMarketPair('${pair}', demoMarketPrice('${market.asset}'), '${market.asset}')`;
+    const marketName = market.name || (market.asset === 'BTC'? 'Bitcoin': market.asset);
+    return `
+     <button type="button" onclick="${openMarket}" class="signed-home-market-row">
+      <span class="signed-home-market-asset">
+       <span class="signed-home-market-icon">${homeMarketIconMarkup(market.asset)}</span>
+       <span class="signed-home-market-names">
+        <span class="signed-home-market-ticker-row"><span class="signed-home-market-ticker">${escapeHTML(market.asset)}</span>${flameIcon}</span>
+        <span class="signed-home-market-fullname">${escapeHTML(marketName)}</span>
+       </span>
+      </span>
+      <span class="signed-home-market-price-col">
+       <span data-home-quote-price="${escapeHTML(market.asset)}">${formatHomeMarketQuotePrice(market.price)}</span>
+       <span data-home-quote-kes="${escapeHTML(market.asset)}">${formatHomeMarketKesPrice(market.price)}</span>
+      </span>
+      <span data-home-quote-change="${escapeHTML(market.asset)}" class="signed-home-market-change ${hasChange? positive? 'bg-binanceGreen': 'bg-binanceRed': ''}">${hasChange? `${positive? '+': ''}${market.change.toFixed(2)}%`: '—'}</span>
+     </button>`;
+   }).join(''): `<div class="p-6 text-center text-[10px] text-binanceMuted">${state.homeMarketCategory === 'favorites'? 'No favorite markets yet. Save a pair from Markets to see it here.': 'No markets available in this selection.'}</div>`;
+   ['homeMarketList', 'guestHomeMarketList'].forEach((id) => {
     const list = document.getElementById(id);
     if (list) list.innerHTML = markup;
    });
+   const signedList = document.getElementById('signedHomeMarketList');
+   if (signedList) signedList.innerHTML = signedMarkup;
   }
 
   function renderGuestHomeDashboard() {
@@ -9594,14 +10165,16 @@
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
    });
-   const displayCurrency = ['BTC', 'ETH', 'BNB', 'USDT', 'ETB'].includes(state.assetsDisplayCurrency)
+   const displayCurrency = ['BTC', 'ETH', 'BNB', 'USDT', 'ETB', 'KES'].includes(state.assetsDisplayCurrency)
     ? state.assetsDisplayCurrency: 'BTC';
    state.assetsDisplayCurrency = displayCurrency;
-   const displayDecimals = displayCurrency === 'BTC'? 8: ['USDT', 'ETB'].includes(displayCurrency)? 2: 6;
+   const displayDecimals = displayCurrency === 'BTC'? 8: ['USDT', 'ETB', 'KES'].includes(displayCurrency)? 2: 6;
    const etbRateAvailable = Number.isFinite(state.usdEtbRate) && state.usdEtbRate > 0;
    const portfolioDisplayValue = displayCurrency === 'ETB'
     ? etbRateAvailable? portfolioValue * state.usdEtbRate: NaN
-    : portfolioValue / Math.max(priceFor(displayCurrency), 1);
+    : displayCurrency === 'KES'
+     ? portfolioValue * KES_PER_USD_ESTIMATE
+     : portfolioValue / Math.max(priceFor(displayCurrency), 1);
    const formattedPortfolioDisplayValue = Number.isFinite(portfolioDisplayValue)? portfolioDisplayValue.toLocaleString('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: displayDecimals
@@ -9609,11 +10182,18 @@
    document.getElementById('homePortfolioCurrency').value = displayCurrency;
    document.getElementById('homePortfolioValue').textContent = visible? formattedPortfolioDisplayValue: mask;
    document.getElementById('homePortfolioBtcValue').textContent = visible? formattedPortfolioDisplayValue: mask;
-   const signedHomeBtcValue = portfolioValue / Math.max(priceFor('BTC'), 1);
+   const signedHomeDisplayValue = Number.isFinite(portfolioDisplayValue)? portfolioDisplayValue.toLocaleString('en-US', {
+    minimumFractionDigits: displayCurrency === 'BTC'? 8: 2,
+    maximumFractionDigits: displayDecimals
+   }): '—';
+   document.querySelector('.signed-home-est-label span').textContent = `Est. Total Value (${displayCurrency})`;
    document.getElementById('signedHomeBalanceValue').textContent = visible
-    ? signedHomeBtcValue.toLocaleString('en-US', { minimumFractionDigits: 8, maximumFractionDigits: 8 })
+    ? signedHomeDisplayValue
     : mask;
-   document.getElementById('signedHomeFiatValue').textContent = visible? `≈${formatMoney(portfolioValue)}`: `≈${mask}`;
+   const signedHomeFiatEstimate = formatHomeFiatEstimate(portfolioValue);
+   document.getElementById('signedHomeFiatValue').textContent = visible
+    ? `≈ ${signedHomeFiatEstimate}`
+    : `≈ ${mask}`;
    document.getElementById('signedHomeBalanceVisibilityIcon').setAttribute('data-lucide', visible? 'chevron-up': 'chevron-down');
    document.getElementById('homePortfolioFiat').textContent = visible
     ? displayCurrency === 'ETB'
@@ -10794,6 +11374,62 @@
    return result;
   }
 
+  let accountPushToken = '';
+  let accountPushRegistrationKey = '';
+  let accountPushRegistrationTask = null;
+
+  function registerAccountPushToken() {
+   const user = state.currentUser;
+   if (!accountPushToken || !user || !user.id || isLocalPreviewMode()) return;
+   const token = accountPushToken;
+   const userId = String(user.id);
+   const registrationKey = `${userId}:${token}`;
+   if (accountPushRegistrationTask || accountPushRegistrationKey === registrationKey) return;
+   const bridge = window.AccountActivityBridge;
+   if (bridge && typeof bridge.requestNotificationPermission === 'function') {
+    bridge.requestNotificationPermission();
+   }
+   accountPushRegistrationTask = requestAuthApi('/api/auth/push-token', {
+     method: 'PUT',
+     body: JSON.stringify({ token })
+    }).then(() => {
+     if (state.currentUser && String(state.currentUser.id) === userId && accountPushToken === token) {
+      accountPushRegistrationKey = registrationKey;
+     }
+    }).catch((error) => {
+     console.error('Could not register this device for account push notifications.', error);
+    }).finally(() => {
+     accountPushRegistrationTask = null;
+     if (state.currentUser
+      && (String(state.currentUser.id) !== userId || accountPushToken !== token)) {
+      window.setTimeout(registerAccountPushToken, 0);
+     }
+    });
+  }
+
+  async function unregisterAccountPushToken() {
+   if (!accountPushToken || !state.currentUser || isLocalPreviewMode()) return;
+   const userId = String(state.currentUser.id);
+   if (accountPushRegistrationTask) await accountPushRegistrationTask;
+   if (!state.currentUser || String(state.currentUser.id) !== userId || isLocalPreviewMode()) return;
+   const token = accountPushToken;
+   await requestAuthApi('/api/auth/push-token', {
+    method: 'DELETE',
+    body: JSON.stringify({ token })
+   });
+   accountPushRegistrationKey = '';
+  }
+
+  window.addEventListener('exchange-push-token', (event) => {
+   const token = event.detail;
+   if (typeof token !== 'string' || token.length < 50 || token.length > 4096) {
+    console.error('The Android app supplied an invalid FCM registration token.');
+    return;
+   }
+   accountPushToken = token;
+   registerAccountPushToken();
+  });
+
   function storeAuthenticatedUser(user) {
    const safeUser = {...user };
    delete safeUser.password;
@@ -10803,6 +11439,7 @@
    ensureUserActivity(safeUser);
    saveUsers();
    setCurrentUser(safeUser);
+   registerAccountPushToken();
   }
 
   function setAdminSession(user) {
@@ -11207,15 +11844,6 @@
     closeModal('authModal');
     document.getElementById('authLoginView').reset();
     notify(`Signed in as ${user.username}`);
-    const signInNotification = Array.isArray(user.notifications)? user.notifications[0]: null;
-    const signInEventId = signInNotification && signInNotification.id
-     ? signInNotification.id
-     : `sign-in:${Date.now()}`;
-    notifyAndroidAccountActivity(
-     `notification:${signInEventId}`,
-     signInNotification && signInNotification.title || 'New sign-in',
-     signInNotification && signInNotification.message || 'Your account was signed in on this device.'
-    );
    } catch (error) {
     console.error('Account sign in failed', error);
     setAuthFeedback(error.message);
@@ -11226,6 +11854,11 @@
 
   async function logoutUser() {
    let logoutError = null;
+   try {
+    await unregisterAccountPushToken();
+   } catch (error) {
+    console.error('Could not unregister this device from account push notifications.', error);
+   }
    try {
     await requestAuthApi('/api/auth/me', { method: 'DELETE', headers: {} });
    } catch (error) {
@@ -11402,7 +12035,9 @@
     if (typeof saved.soundEnabled === 'boolean') state.soundEnabled = saved.soundEnabled;
     if (typeof saved.homeBalancesVisible === 'boolean') state.homeBalancesVisible = saved.homeBalancesVisible;
     if (['spot', 'futures'].includes(saved.homeMarketType)) state.homeMarketType = saved.homeMarketType;
-    if (typeof saved.homeMarketCategory === 'string') state.homeMarketCategory = saved.homeMarketCategory;
+    if (typeof saved.homeMarketCategory === 'string') {
+     state.homeMarketCategory = saved.homeMarketCategory === 'gainers'? 'hot': saved.homeMarketCategory;
+    }
     if (['for-you', 'favorites', 'crypto', 'tradfi'].includes(saved.marketSection)) state.marketSection = saved.marketSection;
     if (['spot', 'futures', 'stocks'].includes(saved.marketTradfiView)) state.marketTradfiView = saved.marketTradfiView;
     if (['bstocks', 'commodities'].includes(saved.marketTradfiClass)) state.marketTradfiClass = saved.marketTradfiClass;
@@ -12695,11 +13330,19 @@
    if (state.activePage !== 'home') return;
    document.querySelectorAll('[data-home-quote-price]').forEach((element) => {
     const price = demoMarketPrice(element.dataset.homeQuotePrice);
-    if (price > 0) element.textContent = formatMoney(price);
+    if (price > 0) {
+     element.textContent = element.closest('#signedHomeMarketList')
+      ? formatHomeMarketQuotePrice(price)
+      : formatMoney(price);
+    }
    });
    document.querySelectorAll('[data-home-quote-usd]').forEach((element) => {
     const price = demoMarketPrice(element.dataset.homeQuoteUsd);
     if (price > 0) element.textContent = formatMoney(price);
+   });
+   document.querySelectorAll('[data-home-quote-kes]').forEach((element) => {
+    const price = demoMarketPrice(element.dataset.homeQuoteKes);
+    if (price > 0) element.textContent = formatHomeMarketKesPrice(price);
    });
    document.querySelectorAll('[data-home-quote-change]').forEach((element) => {
     const change = state.marketQuoteChanges[element.dataset.homeQuoteChange];
@@ -12909,7 +13552,6 @@
    saveDemoState();
    const activityMessage = `Converted ${formatConvertAmount(conversion.amount, conversion.fromAsset)} ${conversion.fromAsset} to ${formatConvertAmount(conversion.receive, conversion.toAsset)} ${conversion.toAsset}`;
    notify(activityMessage);
-   notifyAndroidAccountActivity(`transaction:${state.transactions[0].id}:Completed ( )`, 'Conversion completed', activityMessage);
   }
 
   function openBuyCryptoModal() {
@@ -13091,11 +13733,6 @@
     ? `Purchased ${purchase.receive.toFixed(8)} ${purchase.asset} with USDT`
     : `Sold ${purchase.spend.toFixed(8)} ${purchase.asset} for USDT`;
    notify(activityMessage);
-   notifyAndroidAccountActivity(
-    `transaction:${transactionId}:Completed ( )`,
-    buying? 'Crypto purchase completed': 'Crypto sale completed',
-    activityMessage
-   );
   }
 
   function togglePairMenu(event) {
@@ -13672,8 +14309,8 @@
    updateP2PTradeSteps(trade);
    saveDemoState();
    notify('P2P order created');
-   notifyAndroidAccountActivity(
-    `p2p:${trade.id}:${trade.status}`,
+   sendP2PAccountPush(
+    trade,
     'P2P order created',
     `${trade.side.toUpperCase()} ${trade.asset} · ${trade.fiatAmount.toFixed(2)} ${trade.fiat} · ${trade.status}`
    );
@@ -13780,8 +14417,8 @@
    updateP2PTradeSteps(trade);
    saveDemoState();
    notify(`P2P trade ${trade.status.toLowerCase()}`);
-   notifyAndroidAccountActivity(
-    `p2p:${trade.id}:${trade.status}`,
+   sendP2PAccountPush(
+    trade,
     `P2P trade ${trade.status.toLowerCase()}`,
     `${trade.side.toUpperCase()} ${trade.asset} · ${trade.assetAmount.toFixed(8)} ${trade.asset}`
    );
@@ -13914,15 +14551,17 @@
    }, 1800);
   }
 
-  function notifyAndroidAccountActivity(eventId, title, message) {
-   if (!state.currentUser || typeof state.currentUser.username !== 'string') return;
-   const bridge = window.AccountActivityBridge;
-   if (!bridge || typeof bridge.show !== 'function') return;
-   bridge.show(
-    `${state.currentUser.username}:${String(eventId)}`,
-    String(title || 'Account activity'),
-    String(message || title || 'Your account was updated.')
-   );
+  function sendP2PAccountPush(trade, title, message) {
+   if (!trade || !state.currentUser || isLocalPreviewMode()) return;
+   requestAuthApi('/api/auth/push-event', {
+    method: 'POST',
+    body: JSON.stringify({
+     eventId: `p2p:${trade.id}:${trade.status}`,
+     category: 'p2p',
+     title,
+     body: message
+    })
+   }).catch((error) => console.error('Could not send P2P account activity push notification.', error));
   }
 
   function renderAdminUsers() {
@@ -14439,7 +15078,6 @@
     updateWithdrawalNetworkOptions();
     document.getElementById('withdrawAssetSearch').value = '';
     showWithdrawalAssetPicker(false);
-    document.getElementById('withdrawAssetSearch').focus();
    }
    if (id === 'p2pModal') {
     document.getElementById('p2pTradePanel')?.classList.add('hidden');
@@ -14686,7 +15324,8 @@
   function renderWithdrawalAssetPicker() {
    const assetList = document.getElementById('withdrawAssetList');
    const query = document.getElementById('withdrawAssetSearch').value.trim().toLowerCase();
-   if (!assetList) return;
+   const lastUsed = document.getElementById('withdrawLastUsed');
+   if (!assetList || !lastUsed) return;
    const assetNames = {
     BTC: 'Bitcoin',
     ETH: 'Ethereum',
@@ -14703,7 +15342,7 @@
     BCH: 'Bitcoin Cash',
     TRX: 'TRON'
    };
-   const assets = state.assets
+   const availableAssets = state.assets
     .filter((balance) => /^[A-Z0-9]{2,20}$/.test(balance.asset)
      && Number.isFinite(Number(balance.available))
      && Number(balance.available) > 0)
@@ -14712,20 +15351,43 @@
      available: Number(balance.available),
      name: assetNames[balance.asset] || balance.name || balance.asset,
      price: balance.asset === 'USDT'? 1: demoMarketPrice(balance.asset)
-    }))
+    }));
+   const assets = availableAssets
     .filter((balance) => `${balance.asset} ${balance.name}`.toLowerCase().includes(query))
     .sort((left, right) => right.available * right.price - left.available * left.price);
 
+   lastUsed.innerHTML = `
+    <article class="flex items-center gap-3 rounded-3xl bg-[#272f3a] px-4 py-4">
+     ${assetIconMarkup('USDT', 'h-7 w-7')}
+     <span class="min-w-0 flex-1"><span class="block text-base font-semibold text-[#e4e7ec]">USDT</span><span class="mt-1 block text-xs text-[#8993a3]">TetherUS</span></span>
+     <button type="button" onclick="selectWithdrawalAsset('USDT')" class="rounded-lg bg-[#363f4c] px-3 py-1.5 text-xs text-[#e4e7ec]">Withdraw</button>
+    </article>
+   `;
    assetList.innerHTML = assets.length ? assets.map((balance) => `
-    <button type="button" onclick="selectWithdrawalAsset('${escapeHTML(balance.asset)}')" class="flex w-full items-center justify-between gap-3 py-3 text-left hover:bg-binanceHover/50">
+    <button type="button" onclick="selectWithdrawalAsset('${escapeHTML(balance.asset)}')" class="flex w-full items-center justify-between gap-3 py-2.5 text-left">
      <span class="flex min-w-0 items-center gap-3">
-      ${assetIconMarkup(balance.asset, 'h-8 w-8')}
-      <span class="min-w-0"><span class="block text-xs font-semibold text-white">${escapeHTML(balance.asset)}</span><span class="mt-0.5 block truncate text-[10px] text-binanceMuted">${escapeHTML(balance.name)}</span></span>
+      ${assetIconMarkup(balance.asset, 'h-7 w-7')}
+      <span class="min-w-0"><span class="block text-base font-semibold text-[#e4e7ec]">${escapeHTML(balance.asset)}</span><span class="mt-1 block truncate text-sm text-[#8993a3]">${escapeHTML(balance.name)}</span></span>
      </span>
-     <span class="shrink-0 text-right"><span class="block font-mono text-xs text-white">${state.homeBalancesVisible? `${balance.available.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${escapeHTML(balance.asset)}`: '••••••'}</span><span class="mt-0.5 block font-mono text-[10px] text-binanceMuted">${state.homeBalancesVisible? `≈ ${formatMoney(balance.available * balance.price)}`: '≈ ••••••'}</span></span>
+     <span class="shrink-0 text-right"><span class="block font-mono text-base text-[#e4e7ec]">${state.homeBalancesVisible? balance.available.toLocaleString('en-US', { maximumFractionDigits: 8 }): '••••••'}</span><span class="mt-1 block font-mono text-sm text-[#8993a3]">${state.homeBalancesVisible? `≈ ${formatMoney(balance.available * balance.price)}`: '≈ ••••••'}</span></span>
     </button>
-   `).join('') : `<p class="py-8 text-center text-xs text-binanceMuted">${query? 'No available assets match your search.': 'No Spot assets currently have an available balance to withdraw.'}</p>`;
+   `).join('') : `<p class="py-8 text-center text-sm text-binanceMuted">${query? 'No available assets match your search.': 'No Spot assets currently have an available balance to withdraw.'}</p>`;
    if (window.lucide) window.lucide.createIcons();
+  }
+
+  function toggleWithdrawalAssetSearch() {
+   const search = document.getElementById('withdrawAssetSearch');
+   const wrapper = document.getElementById('withdrawAssetSearchWrap');
+   const button = document.getElementById('withdrawSearchButton');
+   const opening = wrapper.classList.contains('hidden');
+   wrapper.classList.toggle('hidden', !opening);
+   button.setAttribute('aria-expanded', String(opening));
+   if (opening) search.focus();
+   else {
+    search.value = '';
+    renderWithdrawalAssetPicker();
+    button.focus();
+   }
   }
 
   function selectWithdrawalAsset(asset) {
@@ -14739,20 +15401,29 @@
    const assetSelect = document.getElementById('withdrawAsset');
    assetSelect.value = asset;
    assetSelect.dataset.asset = asset;
-   document.getElementById('withdrawModalTitle').textContent = `Withdraw ${asset}`;
+   document.getElementById('withdrawModalTitle').textContent = 'Enter address';
    document.getElementById('withdrawBackButton').classList.remove('hidden');
    document.getElementById('withdrawAssetPicker').classList.add('hidden');
    document.getElementById('withdrawForm').classList.remove('hidden');
-   document.getElementById('withdrawSelectedAssetIcon').textContent = asset.slice(0, 1);
-   document.getElementById('withdrawSelectedAssetSymbol').textContent = asset;
-   document.getElementById('withdrawSelectedAssetName').textContent = 'Spot Wallet';
+   document.getElementById('withdrawAddressStep').classList.remove('hidden');
+   document.getElementById('withdrawAmountStep').classList.add('hidden');
+   document.getElementById('withdrawNextButton').classList.remove('hidden');
+   document.getElementById('withdrawSubmitButton').classList.add('hidden');
+   document.getElementById('withdrawReviewTitleGroup').classList.add('hidden');
+   document.getElementById('withdrawReviewTitleGroup').classList.remove('flex');
+   document.getElementById('withdrawSearchButton').classList.add('hidden');
+   document.getElementById('withdrawHeaderActions').classList.remove('hidden');
+   document.getElementById('withdrawHeaderActions').classList.add('flex');
+   document.getElementById('withdrawAddress').value = '';
+   document.getElementById('withdrawAmount').value = '';
+   document.getElementById('withdrawNetwork').value = '';
    const available = Number(balance.available);
-   document.getElementById('withdrawAvailableBalance').textContent = state.homeBalancesVisible
-    ? `${available.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${asset}`
-    : '••••••';
    document.getElementById('withdrawAmount').max = String(available);
+   document.getElementById('withdrawReviewAsset').textContent = asset;
+   document.getElementById('withdrawReviewTitleText').textContent = `Send ${asset}`;
+   document.getElementById('withdrawReviewAssetIcon').innerHTML = assetIconMarkup(asset, 'h-6 w-6');
    updateWithdrawalNetworkOptions();
-   document.getElementById('withdrawAmount').focus();
+   updateWithdrawalAddressNextButton();
    if (window.lucide) window.lucide.createIcons();
   }
 
@@ -14761,15 +15432,258 @@
     closeModal('withdrawModal');
     return;
    }
+   if (!document.getElementById('withdrawAmountStep').classList.contains('hidden')) {
+    document.getElementById('withdrawModalTitle').textContent = 'Enter address';
+    document.getElementById('withdrawModalTitle').classList.remove('hidden');
+    document.getElementById('withdrawReviewTitleGroup').classList.add('hidden');
+    document.getElementById('withdrawReviewTitleGroup').classList.remove('flex');
+    document.getElementById('withdrawAmountStep').classList.add('hidden');
+    document.getElementById('withdrawAddressStep').classList.remove('hidden');
+    document.getElementById('withdrawNextButton').classList.remove('hidden');
+    document.getElementById('withdrawSubmitButton').classList.add('hidden');
+    document.getElementById('withdrawAddress').focus();
+    return;
+   }
    showWithdrawalAssetPicker();
   }
 
-  function showWithdrawalAssetPicker(focusSearch = true) {
+  function showWithdrawalAssetPicker(focusSearch = false) {
    document.getElementById('withdrawModalTitle').textContent = 'Select Asset';
    document.getElementById('withdrawForm').classList.add('hidden');
    document.getElementById('withdrawAssetPicker').classList.remove('hidden');
+   document.getElementById('withdrawSearchButton').classList.remove('hidden');
+   document.getElementById('withdrawHeaderActions').classList.add('hidden');
+   document.getElementById('withdrawHeaderActions').classList.remove('flex');
+   document.getElementById('withdrawModalTitle').classList.remove('hidden');
+   document.getElementById('withdrawReviewTitleGroup').classList.add('hidden');
+   document.getElementById('withdrawReviewTitleGroup').classList.remove('flex');
+   document.getElementById('withdrawAddressStep').classList.remove('hidden');
+   document.getElementById('withdrawAmountStep').classList.add('hidden');
+   document.getElementById('withdrawNextButton').classList.remove('hidden');
+   document.getElementById('withdrawSubmitButton').classList.add('hidden');
+   document.getElementById('withdrawAssetSearchWrap').classList.toggle('hidden', !focusSearch);
+   document.getElementById('withdrawSearchButton').setAttribute('aria-expanded', String(focusSearch));
    renderWithdrawalAssetPicker();
    if (focusSearch) document.getElementById('withdrawAssetSearch').focus();
+  }
+
+  function updateWithdrawalAddressNextButton() {
+   const network = document.getElementById('withdrawNetwork')?.value || '';
+   const address = document.getElementById('withdrawAddress')?.value.trim() || '';
+   const button = document.getElementById('withdrawNextButton');
+   if (!button) return;
+   const ready = Boolean(network && DEPOSIT_NETWORK_OPTIONS.includes(network) && address && address.length <= 200);
+   button.disabled = !ready;
+   button.classList.toggle('opacity-35', !ready);
+  }
+
+  function advanceWithdrawalAddressStep() {
+   const network = document.getElementById('withdrawNetwork').value;
+   const address = document.getElementById('withdrawAddress').value.trim();
+   if (!network || !DEPOSIT_NETWORK_OPTIONS.includes(network)) {
+    notify('Choose a withdrawal network');
+    return;
+   }
+   if (!address || address.length > 200) {
+    notify('Enter a valid recipient address');
+    document.getElementById('withdrawAddress').focus();
+    return;
+   }
+   const asset = document.getElementById('withdrawAsset').value;
+   const balance = state.assets.find((entry) => entry.asset === asset);
+   const available = Number(balance?.available || 0);
+   const fee = withdrawalPreviewNetworkFee();
+   const maxReceive = Math.max(available - fee, 0);
+   if (!Number.isFinite(maxReceive) || maxReceive <= 0) {
+    notify(`Insufficient ${asset} available balance to cover the network fee`);
+    return;
+   }
+   const minimum = withdrawalPreviewNetworkMinimum();
+   if (maxReceive < minimum) {
+    notify(`Insufficient ${asset} balance for the minimum withdrawal on ${network}`);
+    return;
+   }
+   document.getElementById('withdrawModalTitle').classList.add('hidden');
+   document.getElementById('withdrawReviewTitleGroup').classList.remove('hidden');
+   document.getElementById('withdrawReviewTitleGroup').classList.add('flex');
+   document.getElementById('withdrawAddressStep').classList.add('hidden');
+   document.getElementById('withdrawAmountStep').classList.remove('hidden');
+   document.getElementById('withdrawNextButton').classList.add('hidden');
+   document.getElementById('withdrawSubmitButton').classList.remove('hidden');
+   const amountInput = document.getElementById('withdrawAmount');
+   amountInput.max = String(maxReceive);
+   amountInput.value = String(maxReceive);
+   updateWithdrawalReview();
+  }
+
+  function withdrawalPreviewNetworkFee() {
+   const asset = document.getElementById('withdrawAsset')?.value || '';
+   const network = document.getElementById('withdrawNetwork')?.value || '';
+   return getWithdrawalNetworkChoices(asset).find((choice) => choice.network === network)?.fee || 0.001;
+  }
+
+  function withdrawalPreviewNetworkMinimum() {
+   const asset = document.getElementById('withdrawAsset')?.value || '';
+   const network = document.getElementById('withdrawNetwork')?.value || '';
+   return getWithdrawalNetworkChoices(asset).find((choice) => choice.network === network)?.minimum || 0;
+  }
+
+  function getWithdrawalNetworkChoices(asset) {
+   const configuredChoices = WITHDRAWAL_NETWORK_PRESENTATION[asset];
+   if (configuredChoices) return configuredChoices;
+   return DEPOSIT_NETWORK_OPTIONS.map((network) => {
+    const presentation = DEPOSIT_NETWORK_PRESENTATION[network] || {};
+    const code = presentation.code
+     || network.match(/[A-Za-z0-9]+/g)?.map((part) => part[0]).join('').slice(0, 4).toUpperCase()
+     || network.slice(0, 4).toUpperCase();
+    return {
+     network,
+     code,
+     name: presentation.name || network,
+     icon: presentation.icon,
+     color: presentation.color || '#343d49',
+     fee: 0.001
+    };
+   });
+  }
+
+  function renderWithdrawalNetworkChoices(asset) {
+   const choices = getWithdrawalNetworkChoices(asset);
+   const lowestFee = choices.length? Math.min(...choices.map((choice) => choice.fee)): Infinity;
+   const lowestFeeChoices = choices.filter((choice) => choice.fee === lowestFee);
+   const lowestFeeNetwork = lowestFeeChoices.length === 1? lowestFeeChoices[0].network: '';
+   document.getElementById('withdrawNetworkChoices').innerHTML = choices.length
+    ? choices.map((choice) => {
+     const feeAmount = choice.fee.toLocaleString('en-US', { maximumFractionDigits: 8 });
+     const assetPrice = asset === 'USDT'? 1: demoMarketPrice(asset);
+     const feeFiat = formatHomeMarketKesPrice(choice.fee * assetPrice);
+     const minimum = Number.isFinite(choice.minimum) && choice.minimum > 0
+      ? `Minimum withdrawal ${choice.minimum.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${escapeHTML(asset)}`
+      : 'Minimum withdrawal varies';
+     const icon = choice.icon
+      ? assetIconMarkup(choice.icon, 'h-7 w-7')
+      : `<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold text-white" style="background-color:${escapeHTML(choice.color)}">${escapeHTML(choice.code.slice(0, 1))}</span>`;
+     return `
+      <button type="button" data-withdraw-network="${escapeHTML(choice.network)}" class="relative flex w-full items-start gap-3 overflow-hidden rounded-3xl bg-[#272f3a] px-4 py-[15px] pr-5 text-left transition hover:bg-[#2e3745] active:scale-[0.99]">
+       ${lowestFeeNetwork === choice.network ? '<span class="absolute right-0 top-0 rounded-bl-2xl bg-[#32bc8c] px-3 py-1 text-[13px] text-white">Lowest Fee</span>' : ''}
+       ${icon}
+       <span class="min-w-0 flex-1">
+        <span class="flex flex-wrap items-baseline gap-2 text-sm leading-6 text-[#e4e7ec]" style="${lowestFeeNetwork === choice.network ? 'padding-right:64px' : ''}"><strong class="font-medium">${escapeHTML(choice.code)}</strong><span>${escapeHTML(choice.name)}</span></span>
+        <span class="mt-1 block text-[14px] leading-5 text-[#8993a3]">Fee ${feeAmount} ${escapeHTML(asset)} ≈ ${escapeHTML(feeFiat)}</span>
+        <span class="mt-1 block text-[14px] leading-5 text-[#8993a3]">${minimum}</span>
+        <span class="mt-1 block text-[14px] leading-5 text-[#8993a3]">Arrival time ${escapeHTML(choice.arrival || 'varies')}</span>
+       </span>
+      </button>`;
+    }).join('')
+    : '<p class="py-8 text-center text-sm text-[#8993a3]">No withdrawal networks are available for this asset.</p>';
+   if (window.lucide) window.lucide.createIcons();
+  }
+
+  function updateWithdrawalNetworkButtonLabel() {
+   const asset = document.getElementById('withdrawAsset')?.value || '';
+   const network = document.getElementById('withdrawNetwork')?.value || '';
+   const choice = getWithdrawalNetworkChoices(asset).find((entry) => entry.network === network);
+   const label = document.getElementById('withdrawNetworkLabel');
+   const trigger = document.getElementById('withdrawNetworkTrigger');
+   if (label) label.textContent = choice? `${choice.code} · ${choice.name}`: 'Select Network';
+   if (trigger) trigger.setAttribute('aria-label', choice
+    ? `Withdrawal network: ${choice.code} ${choice.name}. Change network`
+    : 'Select withdrawal network');
+  }
+
+  function openWithdrawalNetworkPage() {
+   const asset = document.getElementById('withdrawAsset').value;
+   if (!asset) {
+    notify('Select an asset before choosing a withdrawal network');
+    return;
+   }
+   renderWithdrawalNetworkChoices(asset);
+   const page = document.getElementById('withdrawNetworkPage');
+   page.classList.remove('hidden');
+   page.classList.add('flex');
+  }
+
+  function closeWithdrawalNetworkPage() {
+   const page = document.getElementById('withdrawNetworkPage');
+   page.classList.add('hidden');
+   page.classList.remove('flex');
+   document.getElementById('withdrawNetworkTrigger').focus();
+  }
+
+  function selectWithdrawalNetwork(network) {
+   const asset = document.getElementById('withdrawAsset').value;
+   if (!getWithdrawalNetworkChoices(asset).some((choice) => choice.network === network)
+    || !DEPOSIT_NETWORK_OPTIONS.includes(network)) {
+    notify('That withdrawal network is no longer available');
+    return;
+   }
+   document.getElementById('withdrawNetwork').value = network;
+   updateWithdrawalNetworkButtonLabel();
+   closeWithdrawalNetworkPage();
+   updateWithdrawalAddressNextButton();
+  }
+
+  function setWithdrawalMaximum() {
+   const amountInput = document.getElementById('withdrawAmount');
+   amountInput.value = amountInput.max || '0';
+   updateWithdrawalReview();
+  }
+
+  function updateWithdrawalReview() {
+   const asset = document.getElementById('withdrawAsset').value;
+   const receiveAmount = Number(document.getElementById('withdrawAmount').value);
+   const fee = withdrawalPreviewNetworkFee();
+   const sendAmount = receiveAmount + fee;
+   const balance = state.assets.find((entry) => entry.asset === asset);
+   const available = Number(balance?.available || 0);
+   const formatAmount = (value) => `${value.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${asset}`;
+   document.getElementById('withdrawReviewAvailable').textContent = state.homeBalancesVisible
+    ? formatAmount(available)
+    : '••••••';
+   document.getElementById('withdrawReviewSend').textContent = Number.isFinite(sendAmount) && receiveAmount > 0
+    ? formatAmount(sendAmount)
+    : '—';
+   document.getElementById('withdrawReviewFee').textContent = `-${formatAmount(fee)}`;
+   document.getElementById('withdrawReviewReceive').textContent = Number.isFinite(receiveAmount) && receiveAmount > 0
+    ? formatAmount(receiveAmount)
+    : '—';
+   const usdPrice = asset === 'USDT' ? 1 : demoMarketPrice(asset);
+   const fiatValue = receiveAmount * usdPrice * KES_PER_USD_ESTIMATE;
+   document.getElementById('withdrawReviewFiat').textContent = Number.isFinite(fiatValue)
+    ? `≈ KSh${fiatValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    : '≈ —';
+   const maxReceive = Math.max(available - fee, 0);
+   document.getElementById('withdrawAmount').max = String(maxReceive);
+   document.getElementById('withdrawSubmitButton').disabled = !Number.isFinite(receiveAmount)
+    || receiveAmount <= 0
+    || receiveAmount < withdrawalPreviewNetworkMinimum()
+    || sendAmount > available;
+   const alreadyUsedAddress = state.currentUser?.transactions?.some((transaction) =>
+    transaction.operation === 'withdrawal'
+    && transaction.asset === asset
+    && transaction.network === document.getElementById('withdrawNetwork').value
+    && transaction.address === document.getElementById('withdrawAddress').value.trim()
+   );
+   document.getElementById('withdrawFirstAddressWarning').classList.toggle('hidden', Boolean(alreadyUsedAddress));
+  }
+
+  async function pasteWithdrawalAddress() {
+   if (!navigator.clipboard?.readText) {
+    notify('Pasting is not supported in this browser');
+    return;
+   }
+   try {
+    const address = (await navigator.clipboard.readText()).trim();
+    if (!address) {
+     notify('Clipboard is empty');
+     return;
+    }
+    document.getElementById('withdrawAddress').value = address.slice(0, 200);
+    updateWithdrawalAddressNextButton();
+   } catch (error) {
+    console.error('Could not paste withdrawal address', error);
+    notify('Could not read the clipboard. Check browser permissions and try again.');
+   }
   }
 
   function closeModal(id) {
@@ -14999,38 +15913,97 @@
    }
   }
 
-  function refreshExchangeApp() {
-   window.location.reload();
+  async function refreshExchangeApp() {
+   const refreshTasks = [
+    refreshSignedInAccount(),
+    refreshMarketCatalogFallback(),
+    refreshActiveQuoteFallback()
+   ];
+   if (state.activePage === 'home' || state.activePage === 'markets') {
+    refreshTasks.push(loadTradfiQuotes());
+   }
+   await Promise.all(refreshTasks);
   }
 
   function setupPullToRefresh() {
-   if (!('ontouchstart' in window) && !navigator.maxTouchPoints) return;
    const indicator = document.getElementById('pullToRefreshIndicator');
    const label = indicator?.querySelector('[data-pull-refresh-label]');
-   const icon = indicator?.querySelector('[data-pull-refresh-icon]');
-   if (!indicator || !label || !icon) return;
+   const appBody = document.getElementById('appBody');
+   const diamonds = {
+    top: indicator?.querySelector('.d-top'),
+    bottom: indicator?.querySelector('.d-bottom'),
+    left: indicator?.querySelector('.d-left'),
+    right: indicator?.querySelector('.d-right')
+   };
+   if (!indicator || !label || !appBody
+    || !diamonds.top || !diamonds.bottom || !diamonds.left || !diamonds.right) return;
    let startY = 0;
    let pullDistance = 0;
    let tracking = false;
    let readyToRefresh = false;
    let trackedPage = null;
-   const threshold = 74;
+   let isRefreshing = false;
+   let isSettling = false;
+   let settleTimer = null;
+   const maxPull = 110;
+   const threshold = 68;
 
-   const reset = () => {
+   const resetDiamonds = () => {
+    Object.values(diamonds).forEach((diamond) => diamond.style.removeProperty('transform'));
+   };
+
+   const settlePull = () => {
     tracking = false;
     readyToRefresh = false;
     trackedPage = null;
     pullDistance = 0;
-    indicator.classList.remove('visible', 'refreshing');
-    indicator.style.removeProperty('--pull-refresh-offset');
-    icon.classList.remove('rotate-180', 'animate-spin');
+    isSettling = true;
+    appBody.classList.remove('pull-refresh-pulling');
+    appBody.classList.add('pull-refresh-settling');
+    appBody.style.setProperty('--pull-refresh-content-offset', '0px');
+    indicator.style.opacity = '0';
+    resetDiamonds();
     label.textContent = 'Pull to refresh';
+    window.clearTimeout(settleTimer);
+    settleTimer = window.setTimeout(() => {
+     appBody.classList.remove('pull-refresh-settling');
+     appBody.style.removeProperty('--pull-refresh-content-offset');
+     indicator.classList.remove('visible', 'refreshing');
+     indicator.style.removeProperty('opacity');
+     indicator.style.removeProperty('--pull-refresh-indicator-top');
+     isSettling = false;
+     settleTimer = null;
+    }, 250);
    };
 
-   const findPullScrollContainer = (target) => {
-    const page = target instanceof Element? target.closest('[data-pull-to-refresh]'): null;
+   const findActivePage = () => Array.from(document.querySelectorAll('[data-pull-to-refresh]'))
+    .find((page) => !page.classList.contains('hidden') && page.getClientRects().length > 0) || null;
+
+   const startDrag = (y, target, pageOverride = null) => {
+    if (isRefreshing || isSettling) return;
+    trackedPage = findPullScrollContainer(target, pageOverride);
+    if (!trackedPage) return;
+    const assetsNavigation = appBody.classList.contains('assets-header-mode')
+     ? appBody.querySelector('.assets-section-tabs')
+     : null;
+    const indicatorTop = assetsNavigation
+     ? assetsNavigation.getBoundingClientRect().bottom
+     : trackedPage.getBoundingClientRect().top;
+    indicator.style.setProperty('--pull-refresh-indicator-top', `${Math.max(0, indicatorTop)}px`);
+    startY = y;
+    pullDistance = 0;
+    readyToRefresh = false;
+    tracking = true;
+   };
+
+   const findPullScrollContainer = (target, pageOverride = null) => {
+    const targetElement = target && typeof target.closest === 'function'? target: null;
+    let page = pageOverride || targetElement?.closest('[data-pull-to-refresh]') || null;
+    if (!page && targetElement?.closest('#refinedTopNavigation, body > header:not(#refinedTopNavigation)')) {
+     page = findActivePage();
+    }
     if (!page || page.classList.contains('hidden') || page.scrollTop > 0) return null;
-    let element = target;
+    let element = targetElement;
     while (element && element !== page) {
      const overflowY = window.getComputedStyle(element).overflowY;
      if (['auto', 'scroll'].includes(overflowY) && element.scrollHeight > element.clientHeight) {
@@ -15041,43 +16014,127 @@
     return page;
    };
 
+   const applyPull = (distance) => {
+    pullDistance = Math.min(distance * 0.65, maxPull);
+    const progress = Math.min(pullDistance / threshold, 1);
+    appBody.classList.remove('pull-refresh-settling');
+    appBody.classList.add('pull-refresh-pulling');
+    appBody.style.setProperty('--pull-refresh-content-offset', `${pullDistance}px`);
+    indicator.classList.add('visible');
+    indicator.style.opacity = String(progress);
+    diamonds.top.style.transform = `translateY(${progress * 6}px)`;
+    diamonds.bottom.style.transform = `translateY(${-progress * 6}px)`;
+    diamonds.left.style.transform = `translateX(${progress * 6}px)`;
+    diamonds.right.style.transform = `translateX(${-progress * 6}px)`;
+    readyToRefresh = pullDistance >= threshold;
+    label.textContent = readyToRefresh? 'Release to refresh': 'Pull to refresh';
+   };
+
+   const refresh = async () => {
+    if (isRefreshing) return;
+    isRefreshing = true;
+    tracking = false;
+    readyToRefresh = false;
+    trackedPage = null;
+    appBody.classList.add('pull-refresh-refreshing');
+    appBody.classList.remove('pull-refresh-pulling');
+    appBody.classList.add('pull-refresh-settling');
+    appBody.style.setProperty('--pull-refresh-content-offset', '82px');
+    resetDiamonds();
+    indicator.classList.add('visible', 'refreshing');
+    indicator.style.opacity = '1';
+    label.textContent = 'Refreshing...';
+    try {
+     await Promise.all([
+      refreshExchangeApp(),
+      new Promise((resolve) => window.setTimeout(resolve, 1450))
+     ]);
+    } catch (error) {
+     console.error('Could not refresh the app data.', error);
+     notify('Could not refresh right now. Please try again.');
+    } finally {
+     isRefreshing = false;
+     appBody.classList.remove('pull-refresh-refreshing');
+     settlePull();
+    }
+   };
+
+   const moveDrag = (y, target, pageOverride = null) => {
+    if (!tracking || isRefreshing) return;
+    if (target && findPullScrollContainer(target, pageOverride) !== trackedPage) {
+     settlePull();
+     return;
+    }
+    const distance = y - startY;
+    if (distance <= 0) {
+     settlePull();
+     return;
+    }
+    applyPull(distance);
+   };
+
+   const endDrag = () => {
+    if (!tracking || isRefreshing) return;
+    if (readyToRefresh) refresh();
+    else settlePull();
+   };
+
+   const isInteractiveTarget = (target) => target && typeof target.closest === 'function'
+    && target.closest('button, a, input, select, textarea, [role="dialog"]');
+
    document.addEventListener('touchstart', (event) => {
     if (event.touches.length !== 1) return;
-    if (event.target instanceof Element && event.target.closest('button, a, input, select, textarea, [role="dialog"]')) return;
-    trackedPage = findPullScrollContainer(event.target);
-    if (!trackedPage) return;
-    startY = event.touches[0].clientY;
-    pullDistance = 0;
-    tracking = true;
+    if (isInteractiveTarget(event.target)) return;
+    startDrag(event.touches[0].clientY, event.target);
    }, { passive: true });
 
    document.addEventListener('touchmove', (event) => {
     if (!tracking || event.touches.length !== 1) return;
-    if (findPullScrollContainer(event.target) !== trackedPage) {
-     reset();
-     return;
-    }
-    const distance = event.touches[0].clientY - startY;
-    if (distance <= 0) {
-     reset();
-     return;
-    }
     event.preventDefault();
-    pullDistance = Math.min(110, distance * 0.65);
-    readyToRefresh = pullDistance >= threshold;
-    indicator.style.setProperty('--pull-refresh-offset', `${8 + pullDistance}px`);
-    indicator.classList.add('visible');
-    icon.classList.toggle('rotate-180', readyToRefresh);
-    label.textContent = readyToRefresh? 'Release to refresh': 'Pull to refresh';
+    moveDrag(event.touches[0].clientY, event.target);
    }, { passive: false });
 
-   document.addEventListener('touchend', () => {
-    if (!tracking) return;
-    const shouldRefresh = readyToRefresh;
-    reset();
-    if (shouldRefresh) void refreshExchangeApp();
+   document.addEventListener('touchend', endDrag, { passive: true });
+   document.addEventListener('touchcancel', () => {
+    if (tracking) settlePull();
    }, { passive: true });
-   document.addEventListener('touchcancel', reset, { passive: true });
+
+   document.addEventListener('mousedown', (event) => {
+    if (event.button !== 0 || isInteractiveTarget(event.target)) return;
+    startDrag(event.clientY, event.target);
+   });
+   window.addEventListener('mousemove', (event) => moveDrag(event.clientY));
+   window.addEventListener('mouseup', endDrag);
+
+   // The wallet overview iframe has a separate event document.
+   let attachedAssetsFrameDocument = null;
+   const attachAssetsFrameHandlers = () => {
+    const frameDocument = document.getElementById('assetsOverviewLiveFrame')?.contentDocument;
+    if (!frameDocument || frameDocument === attachedAssetsFrameDocument) return;
+    attachedAssetsFrameDocument = frameDocument;
+    const assetsPage = () => document.getElementById('assetsPage');
+    frameDocument.addEventListener('touchstart', (event) => {
+     if (event.touches.length !== 1 || isInteractiveTarget(event.target)) return;
+     startDrag(event.touches[0].clientY, event.target, assetsPage());
+    }, { passive: true });
+    frameDocument.addEventListener('touchmove', (event) => {
+     if (!tracking || event.touches.length !== 1) return;
+     event.preventDefault();
+     moveDrag(event.touches[0].clientY, event.target, assetsPage());
+    }, { passive: false });
+    frameDocument.addEventListener('touchend', endDrag, { passive: true });
+    frameDocument.addEventListener('touchcancel', () => {
+     if (tracking) settlePull();
+    }, { passive: true });
+    frameDocument.addEventListener('mousedown', (event) => {
+     if (event.button !== 0 || isInteractiveTarget(event.target)) return;
+     startDrag(event.clientY, event.target, assetsPage());
+    });
+    frameDocument.defaultView?.addEventListener('mousemove', (event) => moveDrag(event.clientY));
+    frameDocument.defaultView?.addEventListener('mouseup', endDrag);
+   };
+   document.getElementById('assetsOverviewLiveFrame')?.addEventListener('load', attachAssetsFrameHandlers);
+   attachAssetsFrameHandlers();
   }
 
   function setupInstallableApp() {
@@ -15544,7 +16601,6 @@
    closeModal('transferModal');
    const activityMessage = `Transferred ${amount.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${asset} from ${walletLabel(fromWallet)} to ${walletLabel(toWallet)}`;
    notify(activityMessage);
-   notifyAndroidAccountActivity(`transaction:${transactionId}:Completed`, 'Wallet transfer completed', activityMessage);
   }
 
   function migrateP2PPurchasesToFunding(trades, transactions) {
@@ -17606,7 +18662,6 @@
    renderHistory();
    saveDemoState();
    notify('Order cancelled');
-   notifyAndroidAccountActivity(`order:${id}:Canceled`, 'Order cancelled', 'Your open order was canceled.');
   }
 
   function clearCompletedHistory() {
@@ -17654,12 +18709,15 @@
    page.classList.remove('hidden');
    page.classList.add('flex');
    document.getElementById('addFundsSearch').value = '';
-   document.getElementById('addFundsAssetList').innerHTML = '<p class="py-8 text-center text-xs text-binanceMuted">Loading available deposit assets…</p>';
+   document.getElementById('addFundsStatus').classList.add('hidden');
+   renderAddFundsAssets();
    if (window.lucide) window.lucide.createIcons();
    const loaded = await loadDepositAddresses();
-   if (loaded) renderAddFundsAssets();
-   else document.getElementById('addFundsAssetList').innerHTML = '<div class="space-y-3 py-8 text-center"><p class="text-xs text-binanceMuted">Could not load available deposit assets.</p><button type="button" onclick="openAddFundsPage()" class="rounded-lg border border-binanceBorder px-4 py-2 text-xs font-semibold text-white hover:bg-binanceHover">Try again</button></div>';
-   document.getElementById('addFundsSearch').focus();
+   if (!loaded) {
+    const status = document.getElementById('addFundsStatus');
+    status.innerHTML = 'Could not load deposit methods. <button type="button" onclick="openAddFundsPage()" class="font-semibold text-binanceYellow">Try again</button>';
+    status.classList.remove('hidden');
+   }
   }
 
   function closeAddFundsPage() {
@@ -17671,31 +18729,305 @@
   function renderAddFundsAssets() {
    const list = document.getElementById('addFundsAssetList');
    const query = document.getElementById('addFundsSearch').value.trim().toLowerCase();
-   if (!list) return;
-   const assets = [...new Set(state.cryptoDepositAddresses
-    .filter((entry) => /^[A-Z0-9]{2,20}$/.test(entry.asset) && typeof entry.address === 'string' && entry.address.trim())
-    .map((entry) => entry.asset))]
-    .map((asset) => ({
-     asset,
-     networks: [...new Set(state.cryptoDepositAddresses
-      .filter((entry) => entry.asset === asset && typeof entry.address === 'string' && entry.address.trim())
-      .map((entry) => entry.network))]
-    }))
-    .filter((entry) => `${entry.asset} ${entry.networks.join(' ')}`.toLowerCase().includes(query))
-    .sort((left, right) => left.asset.localeCompare(right.asset));
-   list.innerHTML = assets.length ? assets.map((entry) => `
-    <button type="button" onclick="selectAddFundsAsset('${escapeHTML(entry.asset)}')" class="flex w-full items-center gap-3 py-3 text-left hover:bg-binanceHover/50">
-     ${assetIconMarkup(entry.asset, 'h-9 w-9')}
-     <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-white">${escapeHTML(entry.asset)}</span><span class="mt-0.5 block truncate text-[10px] text-binanceMuted">${escapeHTML(entry.networks.join(' · '))}</span></span>
-     <i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-binanceMuted"></i>
-    </button>
-   `).join('') : `<p class="py-8 text-center text-xs text-binanceMuted">${query? 'No deposit assets match your search.': 'No assets have a deposit address configured yet.'}</p>`;
+   const lastUsed = document.getElementById('addFundsLastUsed');
+   const lastUsedHeading = document.getElementById('addFundsLastUsedHeading');
+   const alphabet = document.getElementById('addFundsAlphabet');
+   if (!list || !lastUsed || !lastUsedHeading || !alphabet) return;
+
+   const assets = [...ADD_FUNDS_CURRENCY_CATALOG];
+   const knownAssets = new Set(assets.map(({ asset }) => asset));
+   state.cryptoDepositAddresses.forEach(({ asset }) => {
+    if (/^[A-Z0-9]{2,20}$/.test(asset) && !knownAssets.has(asset)) {
+     knownAssets.add(asset);
+     assets.push({ asset, name: asset, type: 'crypto' });
+    }
+   });
+   const matchingAssets = assets.filter((entry) => `${entry.asset} ${entry.name}`.toLowerCase().includes(query));
+   const showLastUsed = !query || 'USDT TetherUS'.toLowerCase().includes(query);
+   lastUsedHeading.classList.toggle('hidden', !showLastUsed);
+   lastUsed.innerHTML = showLastUsed ? `
+    <article class="flex items-center gap-3 rounded-3xl bg-[#272f3a] px-4 py-[18px]">
+     ${assetIconMarkup('USDT', 'h-7 w-7')}
+     <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-[#e4e7ec]">USDT</span><span class="mt-1 block text-xs text-[#8993a3]">TetherUS</span></span>
+     <button type="button" onclick="selectAddFundsCurrency('USDT')" class="rounded-lg bg-[#363f4c] px-4 py-1 text-xs text-[#e4e7ec]">Deposit</button>
+    </article>
+   ` : '';
+   const renderAsset = (entry) => {
+    const icon = entry.asset === 'USD'
+     ? '<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f7d33c] text-base font-bold text-[#202833]">$</span>'
+     : entry.asset === 'EUR'
+      ? '<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#2478e8] text-base font-bold text-[#f7d33c]">€</span>'
+      : assetIconMarkup(entry.asset, 'h-7 w-7');
+    return `
+     <button id="addFundsAsset-${escapeHTML(entry.asset)}" type="button" data-add-funds-asset="${escapeHTML(entry.asset)}" onclick="selectAddFundsCurrency('${escapeHTML(entry.asset)}')" class="flex w-full items-center gap-3 py-3 text-left">
+      ${icon}
+      <span class="min-w-0 flex-1"><span class="flex items-center gap-2 text-sm text-[#e4e7ec]"><span>${escapeHTML(entry.asset)}</span>${entry.type === 'money' ? '<span class="rounded bg-[#3a3a31] px-1.5 py-0.5 text-[9px] text-[#c8aa37]">Money</span>' : ''}</span><span class="mt-1 block text-xs text-[#8993a3]">${escapeHTML(entry.name)}</span></span>
+     </button>
+    `;
+   };
+   if (!matchingAssets.length) {
+    list.innerHTML = '<p class="py-8 text-center text-sm text-binanceMuted">No currencies match your search.</p>';
+   } else if (query) {
+    list.innerHTML = matchingAssets.map(renderAsset).join('');
+   } else {
+    const trendingAssets = assets.filter((entry) => entry.asset !== '0G' && ADD_FUNDS_CURRENCY_CATALOG.some((currency) => currency.asset === entry.asset));
+    const trendingSymbols = new Set(trendingAssets.map(({ asset }) => asset));
+    const groupedAssets = assets
+     .filter(({ asset }) => !trendingSymbols.has(asset))
+     .sort((left, right) => left.asset.localeCompare(right.asset))
+     .reduce((groups, entry) => {
+      const key = /^\d/.test(entry.asset) ? '1' : entry.asset[0];
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(entry);
+      return groups;
+     }, new Map());
+    list.innerHTML = trendingAssets.map(renderAsset).join('') + [...groupedAssets]
+     .map(([letter, entries]) => `<section id="addFundsGroup-${letter}" class="mt-5"><h3 class="mb-1 text-sm text-[#8993a3]">${letter}</h3>${entries.map(renderAsset).join('')}</section>`)
+     .join('');
+   }
+   alphabet.innerHTML = query ? '' : ['1', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((letter) => `
+    <button type="button" onclick="scrollAddFundsToLetter('${letter}')" aria-label="Jump to ${letter}" class="min-h-[18px] w-4 text-center">${letter}</button>
+   `).join('');
+   alphabet.classList.toggle('hidden', !!query);
    if (window.lucide) window.lucide.createIcons();
   }
 
+  function scrollAddFundsToLetter(letter) {
+   const match = [...document.querySelectorAll('#addFundsAssetList [data-add-funds-asset]')]
+    .find((button) => letter === '1' ? /^\d/.test(button.dataset.addFundsAsset) : button.dataset.addFundsAsset.startsWith(letter));
+   match?.scrollIntoView({ block: 'nearest' });
+  }
+
+  function selectAddFundsCurrency(asset) {
+   if (asset === 'USD' || asset === 'EUR') {
+    notify('Fiat deposits are not available yet');
+    return;
+   }
+   selectAddFundsAsset(asset);
+  }
+
+  function closeChooseNetworkPage() {
+   const page = document.getElementById('chooseNetworkPage');
+   page.classList.add('hidden');
+   page.classList.remove('flex');
+   const currencyPage = document.getElementById('addFundsPage');
+   currencyPage.classList.remove('hidden');
+   currencyPage.classList.add('flex');
+  }
+
+  let activeDepositPageSelection = null;
+
+  function renderDepositNetworkChoices(asset, networks) {
+   const preferredNetworks = Object.keys(DEPOSIT_NETWORK_PRESENTATION);
+   const sortedNetworks = [...networks].sort((left, right) => {
+    const leftRank = preferredNetworks.indexOf(left);
+    const rightRank = preferredNetworks.indexOf(right);
+    return (leftRank < 0 ? preferredNetworks.length : leftRank) - (rightRank < 0 ? preferredNetworks.length : rightRank)
+     || left.localeCompare(right);
+   });
+   document.getElementById('depositNetworkChoices').innerHTML = sortedNetworks.length
+    ? sortedNetworks.map((network) => {
+     const presentation = DEPOSIT_NETWORK_PRESENTATION[network] || {
+      code: network.match(/[A-Za-z0-9]+/g)?.map((part) => part[0]).join('').slice(0, 4).toUpperCase() || network.slice(0, 4).toUpperCase(),
+      name: network,
+      color: '#343d49'
+     };
+     const configured = state.cryptoDepositAddresses.some((entry) => entry.asset === asset
+      && entry.network === network && typeof entry.address === 'string' && entry.address.trim());
+     const minimum = asset === 'USDT' && presentation.usdtMinimum
+      ? `Min. deposit ${presentation.usdtMinimum}`
+      : 'Min. deposit varies';
+     const arrival = asset === 'USDT' && presentation.usdtArrival
+      ? `Est. arrival ${presentation.usdtArrival}`
+      : !configured
+       ? 'Deposit address not configured'
+       : 'Est. arrival varies';
+     const icon = presentation.icon
+      ? assetIconMarkup(presentation.icon, 'h-7 w-7')
+      : `<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold text-white" style="background-color:${presentation.color}">${escapeHTML(presentation.code.slice(0, 1))}</span>`;
+     return `
+     <button type="button" data-deposit-asset="${escapeHTML(asset)}" data-deposit-network="${escapeHTML(network)}" class="flex w-full items-start gap-3 rounded-3xl bg-[#272f3a] px-4 py-[15px] text-left transition hover:bg-[#2e3745] active:scale-[0.99]">
+       ${icon}
+       <span class="min-w-0 flex-1">
+        <span class="flex flex-wrap items-baseline gap-2 text-sm leading-5 text-[#e4e7ec]"><strong class="font-semibold">${escapeHTML(presentation.code)}</strong><span>${escapeHTML(presentation.name)}</span></span>
+        <span class="mt-1 block text-sm leading-5 text-[#8993a3]">${minimum}</span>
+        <span class="mt-1 block text-sm leading-5 text-[#8993a3]">${arrival}</span>
+       ${configured ? '' : '<span class="mt-1 block text-xs leading-5 text-[#f0b90b]">Deposit address not configured</span>'}
+       </span>
+      </button>
+     `;
+    }).join('')
+    : '<p class="py-8 text-center text-sm text-binanceMuted">No deposit networks are configured for this asset.</p>';
+   const page = document.getElementById('chooseNetworkPage');
+   page.classList.remove('hidden');
+   page.classList.add('flex');
+   if (window.lucide) window.lucide.createIcons();
+  }
+
+  function selectDepositNetwork(asset, network) {
+   const hasAddress = depositAddressForSelection(asset, network);
+   const isUsdtBscPreview = asset === 'USDT' && network === 'BNB Smart Chain (BEP-20)';
+   if (!/^[A-Z0-9]{2,20}$/.test(asset) || (!hasAddress && !isUsdtBscPreview)) {
+    notify('That deposit network is no longer available');
+    return;
+   }
+   const page = document.getElementById('chooseNetworkPage');
+   page.classList.add('hidden');
+   page.classList.remove('flex');
+   openDepositAddressPage(asset, network);
+  }
+
+  function openDepositAddressPage(asset, network) {
+   const entry = depositAddressForSelection(asset, network);
+   const address = typeof entry?.address === 'string' ? entry.address.trim() : '';
+   const presentation = DEPOSIT_NETWORK_PRESENTATION[network] || {
+    code: network.match(/[A-Za-z0-9]+/g)?.map((part) => part[0]).join('').slice(0, 4).toUpperCase() || network.slice(0, 4).toUpperCase(),
+    name: network
+   };
+   activeDepositPageSelection = { asset, network, address, memo: entry?.memo || '' };
+
+   document.getElementById('depositAddressTitle').textContent = `Deposit ${asset}`;
+   document.getElementById('depositAddressNetworkCode').textContent = presentation.code;
+   document.getElementById('depositAddressNetworkName').textContent = presentation.name;
+   document.getElementById('depositAddressMinimum').textContent = asset === 'USDT' && presentation.usdtMinimum
+    ? presentation.usdtMinimum
+    : 'Varies';
+   const confirmations = asset === 'USDT' && presentation.usdtConfirmations
+    ? `${presentation.usdtConfirmations} Confirmation(s)`
+    : 'Varies by network';
+   document.getElementById('depositAddressCredited').textContent = confirmations;
+   document.getElementById('depositAddressUnlocked').textContent = confirmations;
+
+   const addressValue = document.getElementById('depositAddressPageValue');
+   const addressUnavailable = document.getElementById('depositAddressUnavailable');
+   const copyButton = document.getElementById('depositAddressCopyButton');
+   const shareButton = document.getElementById('depositAddressShareButton');
+   const memo = document.getElementById('depositAddressPageMemo');
+   addressValue.innerHTML = address
+    ? `<span class="text-[#f0b90b]">${escapeHTML(address.slice(0, 6))}</span><span>${escapeHTML(address.slice(6))}</span>`
+    : '';
+   addressValue.classList.toggle('hidden', !address);
+   addressUnavailable.textContent = address
+    ? ''
+    : 'No deposit address is configured for this network. Do not send funds until an address is available.';
+   addressUnavailable.classList.toggle('hidden', !!address);
+   copyButton.disabled = !address;
+   shareButton.disabled = !address;
+   memo.textContent = entry?.memo ? `Memo / destination tag: ${entry.memo}` : '';
+   memo.classList.toggle('hidden', !entry?.memo);
+
+   const qr = document.getElementById('depositAddressQr');
+   const qrFallback = document.getElementById('depositAddressQrFallback');
+   const qrBadge = document.getElementById('depositAddressQrBadge');
+   qr.replaceChildren();
+   qrBadge.classList.toggle('hidden', !address);
+   qrBadge.classList.toggle('flex', !!address);
+   if (!address) {
+    qrFallback.textContent = 'Deposit address not configured';
+    qrFallback.classList.remove('hidden');
+   } else if (typeof window.QRCode === 'function') {
+    try {
+     new window.QRCode(qr, {
+      text: address,
+      width: 240,
+      height: 240,
+      colorDark: '#000000',
+      colorLight: '#FFFFFF',
+      correctLevel: window.QRCode.CorrectLevel.H
+     });
+     qrFallback.classList.add('hidden');
+    } catch (error) {
+     console.error('Could not generate the deposit address QR code', error);
+     qrFallback.textContent = 'QR code unavailable';
+     qrFallback.classList.remove('hidden');
+    }
+   } else {
+    console.error('QR code library is unavailable');
+    qrFallback.textContent = 'QR code unavailable';
+    qrFallback.classList.remove('hidden');
+   }
+
+   const page = document.getElementById('depositAddressPage');
+   page.classList.remove('hidden');
+   page.classList.add('flex');
+   if (window.lucide) window.lucide.createIcons();
+  }
+
+  function returnToDepositNetworkSelection() {
+   const page = document.getElementById('depositAddressPage');
+   page.classList.add('hidden');
+   page.classList.remove('flex');
+   const networkPage = document.getElementById('chooseNetworkPage');
+   networkPage.classList.remove('hidden');
+   networkPage.classList.add('flex');
+  }
+
+  function closeDepositAddressPage() {
+   returnToDepositNetworkSelection();
+  }
+
+  function showDepositAddressHelp() {
+   if (!activeDepositPageSelection) return;
+   notify(`Only send ${activeDepositPageSelection.asset} via ${activeDepositPageSelection.network}`);
+  }
+
+  async function copyActiveDepositAddress() {
+   if (!activeDepositPageSelection?.address) {
+    notify('No deposit address is configured for this network');
+    return;
+   }
+   if (!navigator.clipboard?.writeText) {
+    notify('Copying is not supported in this browser');
+    return;
+   }
+   try {
+    await navigator.clipboard.writeText(activeDepositPageSelection.address);
+    notify('Deposit address copied');
+   } catch (error) {
+    console.error('Could not copy deposit address', error);
+    notify('Could not copy deposit address');
+   }
+  }
+
+  async function shareActiveDepositAddress() {
+   if (!activeDepositPageSelection?.address) {
+    notify('No deposit address is configured for this network');
+    return;
+   }
+   const { asset, network, address } = activeDepositPageSelection;
+   if (!navigator.share) {
+    await copyActiveDepositAddress();
+    return;
+   }
+   try {
+    await navigator.share({
+     title: `Deposit ${asset}`,
+     text: `${asset} deposit address (${network}):\n${address}`
+    });
+    notify('Deposit address shared');
+   } catch (error) {
+    if (error.name !== 'AbortError') {
+     console.error('Could not share deposit address', error);
+     notify('Could not share deposit address');
+    }
+   }
+  }
+
+  document.getElementById('depositNetworkChoices').addEventListener('click', (event) => {
+   const choice = event.target.closest('[data-deposit-network]');
+   if (choice) selectDepositNetwork(choice.dataset.depositAsset, choice.dataset.depositNetwork);
+  });
+
+  document.getElementById('withdrawNetworkChoices').addEventListener('click', (event) => {
+   const choice = event.target.closest('[data-withdraw-network]');
+   if (choice) selectWithdrawalNetwork(choice.dataset.withdrawNetwork);
+  });
+
   function selectAddFundsAsset(asset) {
-   if (!/^[A-Z0-9]{2,20}$/.test(asset)
-    || !state.cryptoDepositAddresses.some((entry) => entry.asset === asset && typeof entry.address === 'string' && entry.address.trim())) {
+   const networks = [...new Set(state.cryptoDepositAddresses
+    .filter((entry) => entry.asset === asset && typeof entry.address === 'string' && entry.address.trim())
+    .map((entry) => entry.network))];
+   if (!/^[A-Z0-9]{2,20}$/.test(asset) || (!networks.length && asset !== 'USDT')) {
     notify('That asset does not have a deposit address configured');
     renderAddFundsAssets();
     return;
@@ -17703,7 +19035,10 @@
    updateDepositAssetOptions();
    document.getElementById('depositAsset').value = asset;
    closeAddFundsPage();
-   openModal('depositModal');
+   const networksToShow = asset === 'USDT' && !networks.includes('BNB Smart Chain (BEP-20)')
+    ? ['BNB Smart Chain (BEP-20)', ...networks]
+    : networks;
+   renderDepositNetworkChoices(asset, networksToShow);
   }
 
   function depositAddressForSelection(asset, network) {
@@ -17752,9 +19087,11 @@
    const networkSelect = document.getElementById('withdrawNetwork');
    if (!networkSelect) return;
    const selectedNetwork = networkSelect.value;
-   networkSelect.innerHTML = DEPOSIT_NETWORK_OPTIONS.map((network) => `<option value="${escapeHTML(network)}">${escapeHTML(network)}</option>`).join('');
+   networkSelect.innerHTML = '<option value="">Select Network</option>' + DEPOSIT_NETWORK_OPTIONS.map((network) => `<option value="${escapeHTML(network)}">${escapeHTML(network)}</option>`).join('');
    if (DEPOSIT_NETWORK_OPTIONS.includes(selectedNetwork)) networkSelect.value = selectedNetwork;
+   else networkSelect.value = '';
    networkSelect.disabled = !DEPOSIT_NETWORK_OPTIONS.length;
+   updateWithdrawalNetworkButtonLabel();
   }
 
   function updateDepositAddressDisplay() {
@@ -17938,7 +19275,8 @@
    if (!requireSignedInForTrading()) return;
    const asset = document.getElementById('withdrawAsset').value;
    const network = document.getElementById('withdrawNetwork').value;
-   const amount = Number(document.getElementById('withdrawAmount').value);
+   const receiveAmount = Number(document.getElementById('withdrawAmount').value);
+   const amount = receiveAmount + withdrawalPreviewNetworkFee();
    const address = document.getElementById('withdrawAddress').value.trim();
    if (!network || !DEPOSIT_NETWORK_OPTIONS.includes(network)) {
     notify('Choose a withdrawal network');
@@ -17948,8 +19286,13 @@
     notify('Enter a recipient address');
     return;
    }
-   if (!Number.isFinite(amount) || amount <= 0 || amount > 1e15 || address.length > 200) {
+   if (!Number.isFinite(receiveAmount) || receiveAmount <= 0 || !Number.isFinite(amount) || amount > 1e15 || address.length > 200) {
     notify('Enter a valid withdrawal amount and recipient address');
+    return;
+   }
+   if (receiveAmount < withdrawalPreviewNetworkMinimum()) {
+    const minimum = withdrawalPreviewNetworkMinimum().toLocaleString('en-US', { maximumFractionDigits: 8 });
+    notify(`Minimum withdrawal on ${network} is ${minimum} ${asset}`);
     return;
    }
    const balance = state.assets.find((entry) => entry.asset === asset);
@@ -18016,37 +19359,34 @@
    const job = user?.balanceJobs?.find((item) => String(item.transactionId) === String(state.withdrawalProcessingTransactionId));
    const title = document.getElementById('withdrawalProcessingTitle');
    const description = document.getElementById('withdrawalProcessingDescription');
-   const status = document.getElementById('withdrawalProcessingStatus');
+   const amount = document.getElementById('withdrawalProcessingAmount');
+   const estimatedTime = document.getElementById('withdrawalProcessingEstimatedTime');
    const icon = document.getElementById('withdrawalProcessingIcon');
    if (!transaction || !job) {
     if (title) title.textContent = 'Withdrawal details unavailable';
     if (description) description.textContent = 'This withdrawal could not be found in the signed-in account. Check your account activity before submitting another request.';
-    if (status) status.textContent = 'Check account activity';
+    if (amount) amount.textContent = '—';
+    if (estimatedTime) estimatedTime.textContent = ' —';
     if (icon) icon.innerHTML = '<i data-lucide="circle-alert" class="h-7 w-7"></i>';
     if (withdrawalProcessingRefreshTimer) window.clearTimeout(withdrawalProcessingRefreshTimer);
     withdrawalProcessingRefreshTimer = null;
     return;
    }
    const completed = job.status === 'Completed' || String(transaction.status || '').startsWith('Completed');
-   const address = document.getElementById('withdrawalProcessingAddress');
-   const amount = document.getElementById('withdrawalProcessingAmount');
-   const network = document.getElementById('withdrawalProcessingNetwork');
    if (amount) amount.textContent = `${Number(transaction.amount).toLocaleString('en-US', { maximumFractionDigits: 8 })} ${transaction.asset}`;
-   if (network) network.textContent = transaction.network || job.network || '—';
-   if (address) address.textContent = transaction.address || job.address || '—';
-   if (status) status.textContent = completed ? 'Withdrawal completed' : 'Withdrawal processing';
-   if (title) title.textContent = completed ? 'Your withdrawal is complete' : 'Your withdrawal is processing';
+   if (title) title.textContent = completed ? 'Withdrawal Completed' : 'Withdrawal Processing';
    if (description) description.textContent = completed
-    ? 'Your withdrawal record is complete, and the reserved amount has been removed from your Spot balance.'
-    : 'Your withdrawal request is being processed. The amount is reserved from your available balance.';
+    ? 'Your withdrawal is complete. View history for the latest updates.'
+    : 'You will receive an email once withdrawal is completed. View history for the latest updates.';
+   const dueAt = Number(job.dueAt) || Date.parse(job.dueAt) || Number(job.createdAt) + BALANCE_PROCESSING_DELAY_MS;
+   const completionDate = new Date(dueAt);
+   if (estimatedTime) estimatedTime.textContent = Number.isFinite(completionDate.getTime())
+    ? ` ${completionDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} ${completionDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' })}`
+    : ' —';
    if (icon) {
-    icon.classList.toggle('bg-binanceGreen/10', completed);
-    icon.classList.toggle('text-binanceGreen', completed);
-    icon.classList.toggle('bg-binanceYellow/10', !completed);
-    icon.classList.toggle('text-binanceYellow', !completed);
     icon.innerHTML = completed
-     ? '<i data-lucide="circle-check" class="h-7 w-7"></i>'
-     : '<i data-lucide="loader-circle" class="h-7 w-7 animate-spin"></i>';
+     ? '<i data-lucide="circle-check" class="h-10 w-10 text-binanceGreen"></i>'
+     : '<img src="withdrawal-hourglass.png" alt="" class="h-[77px] w-[68px] object-contain">';
    }
    if (withdrawalProcessingRefreshTimer) window.clearTimeout(withdrawalProcessingRefreshTimer);
    withdrawalProcessingRefreshTimer = null;
@@ -18234,11 +19574,6 @@
     renderFuturesPositions();
     calculateTotal();
     notify(`${order.side} ${order.asset} market order filled at ${formatMoney(order.executionPrice)}`);
-    notifyAndroidAccountActivity(
-     `order:${history.id}:${history.status}`,
-     `${order.side} market order filled`,
-     `${order.pair} · ${formatMoney(order.executionPrice)}`
-    );
     return;
    }
 
@@ -18251,11 +19586,6 @@
      renderFuturesPositions();
      calculateTotal();
      notify(`${order.side} ${order.asset} limit order filled at ${formatMoney(order.executionPrice)}`);
-     notifyAndroidAccountActivity(
-      `order:${history.id}:${history.status}`,
-      `${order.side} limit order filled`,
-      `${order.pair} · ${formatMoney(order.executionPrice)}`
-     );
      return;
     }
     releaseOrderReserve(order);
@@ -18268,11 +19598,6 @@
    renderHistory();
    saveDemoState();
    notify(`${order.side} ${order.asset} ${order.type.toLowerCase()} order placed`);
-   notifyAndroidAccountActivity(
-    `order:${history.id}:${history.status}`,
-    `${order.side} ${order.type.toLowerCase()} order placed`,
-    `${order.pair} · ${order.amount} ${order.asset} · ${history.status}`
-   );
   }
 
   function init() {

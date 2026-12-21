@@ -1,5 +1,6 @@
 const { getDb, handleError, methodNotAllowed, parseBody, publicUser, requireSameOrigin, requireUser, sendJson } = require('../_lib/http');
 const { sendTelegramActivity } = require('../_lib/telegram-alerts');
+const { sendAccountActivityPush } = require('../_lib/firebase-messaging');
 
 module.exports = async function handler(req, res) {
     if (req.method !== 'PUT') return methodNotAllowed(res, ['PUT']);
@@ -20,7 +21,14 @@ module.exports = async function handler(req, res) {
                       notifications, balance_jobs, open_orders, order_history, futures_positions,
                       created_at, updated_at, xmin::text AS version
         `;
-        await sendTelegramActivity('Profile updated', updated);
+        await Promise.all([
+            sendTelegramActivity('Profile updated', updated),
+            sendAccountActivityPush(updated.id, {
+                eventId: `security:profile:${updated.updated_at.getTime()}`,
+                title: 'Account profile updated',
+                body: 'Your account name or email address was changed.'
+            })
+        ]);
         sendJson(res, 200, { user: publicUser(updated) });
     } catch (error) {
         handleError(res, error, 'Unable to update profile');

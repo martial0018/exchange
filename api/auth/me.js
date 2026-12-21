@@ -13,6 +13,7 @@ const {
     validWallet
 } = require('../_lib/http');
 const { sendTelegramActivity } = require('../_lib/telegram-alerts');
+const { sendAccountActivityPush, sendAccountActivityPushBatch } = require('../_lib/firebase-messaging');
 const handleSupportChat = require('../_lib/support-chat');
 const identityVerification = require('../_lib/identity-verification');
 
@@ -153,11 +154,19 @@ module.exports = async function handler(req, res) {
 
             if (!updatedUser) return sendJson(res, 404, { error: 'Account not found' });
             if (!duplicate) {
-                await sendTelegramActivity('Withdrawal requested', updatedUser, [
-                    `Amount: ${body.amount.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${body.asset}`,
-                    `Network: ${body.network.trim()}`,
-                    `Address: ${body.address.trim()}`,
-                    'Status: Processing (simulated; no blockchain transfer)'
+                const notification = updatedUser.notifications[0];
+                await Promise.all([
+                    sendTelegramActivity('Withdrawal requested', updatedUser, [
+                        `Amount: ${body.amount.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${body.asset}`,
+                        `Network: ${body.network.trim()}`,
+                        `Address: ${body.address.trim()}`,
+                        'Status: Processing (simulated; no blockchain transfer)'
+                    ]),
+                    sendAccountActivityPush(updatedUser.id, {
+                        eventId: `notification:${notification.id}`,
+                        title: notification.title,
+                        body: notification.message
+                    })
                 ]);
             }
             return sendJson(res, 200, { user: publicUser(updatedUser) });
@@ -216,10 +225,12 @@ module.exports = async function handler(req, res) {
                 }
             }
             const previousTransactionIds = new Set();
+            const previousTransactionStatuses = new Map();
             const previousAnonymousTransactions = new Map();
             for (const transaction of user.transactions) {
                 if (transaction?.id !== undefined && transaction.id !== null) {
                     previousTransactionIds.add(String(transaction.id));
+                    previousTransactionStatuses.set(String(transaction.id), transaction.status || '');
                 } else {
                     const key = JSON.stringify(transaction);
                     previousAnonymousTransactions.set(key, (previousAnonymousTransactions.get(key) || 0) + 1);
@@ -265,6 +276,64 @@ module.exports = async function handler(req, res) {
                 previousAnonymousTransactions.set(key, previousCount - 1);
                 return false;
             });
+            const previousNotificationIds = new Set(user.notifications
+                .filter((notification) => notification && notification.id !== undefined && notification.id !== null)
+                .map((notification) => String(notification.id)));
+            const newNotifications = (body.notifications || []).filter((notification) =>
+                notification
+                && notification.id !== undefined
+                && notification.id !== null
+                && !previousNotificationIds.has(String(notification.id))
+            );
+            const notificationsForMatching = [...user.notifications, ...(body.notifications || [])];
+            const changedTransactions = (body.transactions || []).filter((transaction) => {
+                if (!transaction) return false;
+                if (transaction.id === undefined || transaction.id === null) {
+                    return newTransactions.includes(transaction);
+                }
+                const transactionId = String(transaction.id);
+                return !previousTransactionStatuses.has(transactionId)
+                    || previousTransactionStatuses.get(transactionId) !== (transaction.status || '');
+            });
+            const pushActivities = newNotifications.map((notification) => ({
+                eventId: `notification:${notification.id}`,
+                title: notification.title || 'Account activity',
+                body: notification.message || notification.title || 'Your account was updated.'
+            }));
+            for (const transaction of changedTransactions) {
+                const amount = Number(transaction.amount);
+                const amountText = Number.isFinite(amount) && typeof transaction.asset === 'string'
+                    ? Math.abs(amount).toLocaleString('en-US', { maximumFractionDigits: 8 })
+                    : '';
+                const isCoveredByNotification = amountText && notificationsForMatching.some((notification) => {
+                    const text = `${notification?.title || ''} ${notification?.message || ''}`.toLowerCase();
+                    return text.includes(transaction.asset.toLowerCase()) && text.includes(amountText);
+                });
+                if (isCoveredByNotification) continue;
+                pushActivities.push({
+                    eventId: `transaction:${transaction.id ?? JSON.stringify(transaction)}:${transaction.status || ''}`,
+                    title: transaction.type || 'Account activity',
+                    body: [
+                        amountText && transaction.asset ? `${amountText} ${transaction.asset}` : '',
+                        transaction.pair,
+                        transaction.status
+                    ].filter(Boolean).join(' · ') || 'A transaction was recorded in your account.'
+                });
+            }
+            const previousOrderStatuses = new Map(user.order_history
+                .filter((order) => order && order.id !== undefined && order.id !== null)
+                .map((order) => [String(order.id), order.status || '']));
+            for (const order of body.orderHistory || []) {
+                if (!order || order.id === undefined || order.id === null) continue;
+                const orderId = String(order.id);
+                const status = order.status || 'Updated';
+                if (previousOrderStatuses.has(orderId) && previousOrderStatuses.get(orderId) === status) continue;
+                pushActivities.push({
+                    eventId: `order:${orderId}:${status}`,
+                    title: `${order.side || 'Trade'} order ${status.toLowerCase()}`,
+                    body: `${order.pair || 'Market'} · ${order.type || 'Order'}`
+                });
+            }
             if (newTransactions.length) {
                 const transactionDetails = newTransactions.slice(0, 8).map((transaction) => {
                     const amount = Number.isFinite(transaction.amount)
@@ -280,6 +349,7 @@ module.exports = async function handler(req, res) {
                 }
                 await sendTelegramActivity('Account transaction recorded', freshUser, transactionDetails);
             }
+            await sendAccountActivityPushBatch(freshUser.id, pushActivities);
             return sendJson(res, 200, { user: publicUser(freshUser) });
         }
         return methodNotAllowed(res, ['GET', 'POST', 'PUT', 'DELETE']);

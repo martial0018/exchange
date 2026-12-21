@@ -25,6 +25,7 @@ const publicFiles = new Map([
     ['/app-icon-192.png', 'app-icon-192.png'],
     ['/app-icon-512.png', 'app-icon-512.png'],
     ['/apple-touch-icon.png', 'apple-touch-icon.png'],
+    ['/withdrawal-hourglass.png', 'withdrawal-hourglass.png'],
     ['/exchange-android.apk', 'exchange-android.apk']
 ]);
 const contentTypes = {

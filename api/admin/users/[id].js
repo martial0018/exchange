@@ -1,6 +1,7 @@
 const crypto = require('node:crypto');
 const { getDb, handleError, methodNotAllowed, normalizeUserJsonFields, parseBody, publicUser, requireSameOrigin, requireUser, sendJson, validWallet } = require('../../_lib/http');
 const { sendTelegramActivity } = require('../../_lib/telegram-alerts');
+const { sendAccountActivityPush } = require('../../_lib/firebase-messaging');
 
 const DEFAULT_WALLET = [
     { asset: 'BTC', total: 0, available: 0, inOrders: 0 },
@@ -241,7 +242,15 @@ module.exports = async function handler(req, res) {
             }
             if (body.network) details.push(`Network: ${body.network}`);
             details.push(body.action === 'balance_credit' ? 'Status: Processing' : 'Status: Completed');
-            await sendTelegramActivity(actionName, result.user, details);
+            const notification = result.user.notifications[0];
+            await Promise.all([
+                sendTelegramActivity(actionName, result.user, details),
+                sendAccountActivityPush(result.user.id, {
+                    eventId: `notification:${notification.id}`,
+                    title: notification.title,
+                    body: notification.message
+                })
+            ]);
         }
         sendJson(res, 200, { user: publicUser(result.user), duplicate: result.duplicate });
     } catch (error) {

@@ -1,3 +1,4 @@
 .env*
 android/.gradle/
 android/app/build/
+android/app/google-services.json

@@ -2,17 +2,26 @@ plugins {
     id 'com.android.application'
 }
 
+if (file('google-services.json').exists()) {
+    apply plugin: 'com.google.gms.google-services'
+}
+
 android {
     namespace 'com.martial0018.exchange'
     compileSdk 35
 
     defaultConfig {
         applicationId 'com.martial0018.exchange'
-        minSdk 23
+        minSdk 24
         targetSdk 35
         versionCode = (System.getenv('ANDROID_VERSION_CODE') ?: '1').toInteger()
         versionName = System.getenv('ANDROID_VERSION_NAME') ?: '1.0.0'
         buildConfigField 'String', 'EXCHANGE_URL', '"https://binancetrade.vercel.app/"'
+    }
+
+    dependencies {
+        implementation platform('com.google.firebase:firebase-bom:35.3.0')
+        implementation 'com.google.firebase:firebase-messaging'
     }
 
     buildFeatures {

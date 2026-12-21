@@ -177,6 +177,62 @@
       padding: 0;
     }
 
+    .currency-picker {
+      position: relative;
+      z-index: 20;
+      display: inline-flex;
+    }
+
+    .currency-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      z-index: 1;
+      width: 150px;
+      padding: 8px 0;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #1f2630;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+    }
+
+    .currency-menu[hidden] {
+      display: none;
+    }
+
+    .currency-option {
+      display: flex;
+      width: 100%;
+      min-height: 34px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      border: 0;
+      background: transparent;
+      color: #929aa6;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .currency-option[aria-selected="true"],
+    .currency-option:hover {
+      background: #29313d;
+      color: #e4e7ec;
+    }
+
+    .currency-option svg {
+      width: 16px;
+      height: 16px;
+      opacity: 0;
+    }
+
+    .currency-option[aria-selected="true"] svg {
+      opacity: 1;
+    }
+
     .fiat-eq {
       font-size: 13.5px;
       font-weight: 400;
@@ -291,18 +347,32 @@
       border: none;
       border-radius: 12px;
       padding: 13px 14px;
-      margin-bottom: 14px;
+      margin-bottom: 0;
       font-family: inherit;
       font-size: 13.5px;
       cursor: pointer;
       text-align: left;
     }
 
+    .recent-transactions {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
     .status-left {
       display: flex;
+      min-width: 0;
+      flex: 1 1 auto;
       align-items: center;
       gap: 8px;
       color: #9aa4b2;
+    }
+
+    .status-left > span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .status-dot {
@@ -576,7 +646,8 @@
     .pnl-pos,.pnl-neg{font-size:13.1px}
     .asset-pnl-row .pnl-pos,.asset-pnl-row .pnl-neg{font-size:11.8px}
     .sparkline{margin-right:-3px}
-    .status-pill{padding:15px 12px;margin-bottom:18.5px}
+    .recent-transactions{margin-bottom:18.5px}
+    .status-pill{padding:15px 12px}
     .status-left{gap:4.4px}
     .status-dot{width:6px;height:6px}
     .status-right{font-weight:400;gap:6px}
@@ -654,14 +725,38 @@
         <div class="balance-left">
           <div class="btc-row">
             <span class="btc-amount maskable" id="total" data-value="0.0061897" data-mask="********">0.0061897</span>
-            <button class="btc-unit tap" type="button" data-action="Currency: BTC">
-              <span id="unit">BTC</span>
-              <svg width="8" height="8" viewBox="0 0 12 12" fill="#e4e7ec" aria-hidden="true">
-                <path d="M2 4l4 4 4-4z" />
-              </svg>
-            </button>
+            <div class="currency-picker">
+              <button id="currency-trigger" class="btc-unit tap" type="button" data-action="Currency: BTC" aria-haspopup="listbox" aria-expanded="false" aria-controls="currency-menu">
+                <span id="unit">BTC</span>
+                <svg width="8" height="8" viewBox="0 0 12 12" fill="#e4e7ec" aria-hidden="true">
+                  <path d="M2 4l4 4 4-4z" />
+                </svg>
+              </button>
+              <div id="currency-menu" class="currency-menu" role="listbox" aria-label="Display currency" hidden>
+                <button class="currency-option" type="button" role="option" data-currency="BTC" aria-selected="true">
+                  <span>BTC</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
+                </button>
+                <button class="currency-option" type="button" role="option" data-currency="ETH" aria-selected="false">
+                  <span>ETH</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
+                </button>
+                <button class="currency-option" type="button" role="option" data-currency="BNB" aria-selected="false">
+                  <span>BNB</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
+                </button>
+                <button class="currency-option" type="button" role="option" data-currency="USDT" aria-selected="false">
+                  <span>USDT</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
+                </button>
+                <button class="currency-option" type="button" role="option" data-currency="KES" aria-selected="false">
+                  <span>KES</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
+                </button>
+              </div>
+            </div>
           </div>
-          <div class="fiat-eq maskable" id="fiat" data-value="≈ KSh37,940.28" data-mask="********">≈ KSh37,940.28</div>
+          <div class="fiat-eq maskable" id="fiat" data-value="≈ KSh 37,940.28" data-mask="********">≈ KSh 37,940.28</div>
           <button class="pnl-row tap" type="button" data-action="Today PNL Details">
             <span class="pnl-label">Today‘s PNL</span>
             <span class="pnl-pos maskable" id="pnl" data-value="+KSh1,358.21 (+3.65%)" data-mask="********">+KSh1,358.21 (+3.65%)</span>
@@ -715,19 +810,8 @@
         </button>
       </section>
 
-      <!-- 6. Withdraw Status Pill -->
-      <button class="status-pill tap" type="button" data-action="Withdraw 5.09 USDT (Completed)">
-        <span class="status-left">
-          <span class="status-dot"></span>
-          <span>Crypto withdraw 5.09 USDT</span>
-        </span>
-        <span class="status-right">
-          <span>Completed</span>
-          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#2ebd85" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6 4l4 4-4 4" />
-          </svg>
-        </span>
-      </button>
+      <!-- 6. Recent Deposits and Withdrawals -->
+      <div id="recent-transactions" class="recent-transactions" role="region" aria-label="Recent deposits and withdrawals"></div>
 
       <!-- 7. Allocation Card -->
       <section class="allocation-card" aria-label="Allocation">
@@ -837,8 +921,20 @@
   const sheet = $('#sheet'), scrim = $('#scrim');
   const closeSheet = () => { sheet.classList.remove('on'); scrim.classList.remove('on'); };
   const openSheet = (html) => { sheet.innerHTML = html; sheet.classList.add('on'); scrim.classList.add('on'); sheet.scrollTop = 0; };
+  const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[character]);
   scrim.addEventListener('click', closeSheet);
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeCurrencyMenu();
+      closeSheet();
+    }
+  });
 
   // ---------- numbers: holdings and baselines taken from the screenshot ----------
   const U = '\u2212';
@@ -850,11 +946,56 @@
   const DAY_BASE = 37211.5;                              // base Today's PNL % is measured on
   const DAY_START = 37940.28 - 1358.21;                  // portfolio value at start of day (KSh)
   const S0 = { btc: 0.0061897, kes: K0, usd: K0 / 129 };
-  let price = { kes: S0.kes, usd: S0.usd, SOL: 0.00618401 / HOLD.SOL, XRP: (XRP_V0 / K0) / HOLD.XRP };
+  let price = { kes: S0.kes, usd: S0.usd, ETH: 0, BNB: 0, SOL: 0.00618401 / HOLD.SOL, XRP: (XRP_V0 / K0) / HOLD.XRP };
   let cur = 'BTC', hidden = false;
+  const currencyTrigger = $('#currency-trigger'), currencyMenu = $('#currency-menu');
+
+  function closeCurrencyMenu(restoreFocus = false) {
+    currencyMenu.hidden = true;
+    currencyTrigger.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) currencyTrigger.focus();
+  }
+
+  function updateCurrencyOptions() {
+    currencyMenu.querySelectorAll('[data-currency]').forEach((option) => {
+      option.setAttribute('aria-selected', String(option.dataset.currency === cur));
+    });
+  }
+
+  function toggleCurrencyMenu() {
+    if (!currencyMenu.hidden) {
+      closeCurrencyMenu();
+      return;
+    }
+    updateCurrencyOptions();
+    currencyMenu.hidden = false;
+    currencyTrigger.setAttribute('aria-expanded', 'true');
+  }
+
+  currencyMenu.addEventListener('click', (event) => {
+    const option = event.target.closest('[data-currency]');
+    if (!option) return;
+    cur = option.dataset.currency;
+    closeCurrencyMenu(true);
+    const app = window.parent;
+    if (app !== window && typeof app.setAssetsDisplayCurrency === 'function') {
+      app.setAssetsDisplayCurrency(cur);
+    }
+    paint();
+    say('Display currency: ' + cur);
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest('.currency-picker')) closeCurrencyMenu();
+  });
 
   const nf = (n, mn, mx) => n.toLocaleString('en-US', { minimumFractionDigits: mn, maximumFractionDigits: mx });
   const btcFmt = (n) => nf(n, 7, 8).replace(/0+$/, '').replace(/\.$/, '') ;
+  const currencyFmt = (n, currency) => {
+    if (!Number.isFinite(n)) return '—';
+    const digits = currency === 'BTC' ? [8, 8] : ['ETH', 'BNB'].includes(currency) ? [2, 8] : [2, 2];
+    return nf(n, digits[0], digits[1]);
+  };
   const kes = (n) => (n < 0 ? U : '+') + 'KSh' + (Math.abs(n) < 1 ? nf(Math.abs(n), 8, 8) : nf(Math.abs(n), 2, 2));
   const pct = (n) => '(' + (n < 0 ? U : '+') + nf(Math.abs(n), 2, 2) + '%)';
   function setVal(id, text, cls) {
@@ -916,28 +1057,113 @@
     });
   }
 
+  let parentTransactionsKey = '';
+  function renderRecentTransactions(transactions) {
+    const container = $('#recent-transactions');
+    const recent = Array.isArray(transactions)
+      ? transactions.filter((transaction) => transaction && /deposit|withdraw|balance credit/i.test(String(transaction.type || ''))).slice(0, 2)
+      : [];
+    const renderKey = JSON.stringify(recent);
+    if (renderKey === parentTransactionsKey) return;
+    parentTransactionsKey = renderKey;
+    container.replaceChildren();
+    container.hidden = recent.length === 0;
+
+    recent.forEach((transaction) => {
+      const rawType = String(transaction.type || 'Transaction').replace(/^practice\s+/i, '').trim();
+      const type = /balance credit/i.test(rawType)? 'Crypto deposit': rawType;
+      const amount = Number(transaction.amount);
+      const amountText = Number.isFinite(amount)
+        ? Math.abs(amount).toLocaleString('en-US', { maximumFractionDigits: 8 })
+        : '—';
+      const asset = String(transaction.asset || '').trim();
+      const title = [type, amountText, asset].filter(Boolean).join(' ');
+      const status = String(transaction.status || '—')
+        .replace(/\s*\((?:practice|simulated)?\s*\)/gi, '')
+        .trim();
+      const normalizedStatus = status.toLowerCase();
+      const statusColor = normalizedStatus.includes('complete')
+        ? '#2ebd85'
+        : /failed|reject|cancel/.test(normalizedStatus)? '#f6465d': '#f0b90b';
+
+      const button = document.createElement('button');
+      button.className = 'status-pill tap';
+      button.type = 'button';
+      button.setAttribute('aria-label', `${title}, ${status}`);
+
+      const left = document.createElement('span');
+      left.className = 'status-left';
+      const dot = document.createElement('span');
+      dot.className = 'status-dot';
+      const label = document.createElement('span');
+      label.textContent = title;
+      left.append(dot, label);
+
+      const right = document.createElement('span');
+      right.className = 'status-right';
+      right.style.color = statusColor;
+      const statusLabel = document.createElement('span');
+      statusLabel.textContent = status;
+      const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      arrow.setAttribute('width', '12');
+      arrow.setAttribute('height', '12');
+      arrow.setAttribute('viewBox', '0 0 16 16');
+      arrow.setAttribute('fill', 'none');
+      arrow.setAttribute('stroke', statusColor);
+      arrow.setAttribute('stroke-width', '2');
+      arrow.setAttribute('stroke-linecap', 'round');
+      arrow.setAttribute('stroke-linejoin', 'round');
+      arrow.setAttribute('aria-hidden', 'true');
+      const arrowPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      arrowPath.setAttribute('d', 'M6 4l4 4-4 4');
+      arrow.appendChild(arrowPath);
+      right.append(statusLabel, arrow);
+      button.append(left, right);
+
+      button.addEventListener('click', () => {
+        const detailRows = [
+          `<div class="li"><span>Amount</span><small>${escapeHtml(`${amountText} ${asset}`.trim())}</small></div>`,
+          `<div class="li"><span>Status</span><small>${escapeHtml(status)}</small></div>`
+        ];
+        if (transaction.time) detailRows.push(`<div class="li"><span>Time</span><small>${escapeHtml(transaction.time)}</small></div>`);
+        if (transaction.network) detailRows.push(`<div class="li"><span>Network</span><small>${escapeHtml(transaction.network)}</small></div>`);
+        openSheet(`<h3>${escapeHtml(title)}</h3>${detailRows.join('')}`);
+      });
+      container.appendChild(button);
+    });
+  }
+
   function syncFromParent() {
     const snapshot = getParentSnapshot();
     if (!snapshot) return false;
+    const supportedCurrencies = ['BTC', 'ETH', 'BNB', 'USDT', 'KES'];
+    if (supportedCurrencies.includes(snapshot.displayCurrency) && snapshot.displayCurrency !== cur) {
+      cur = snapshot.displayCurrency;
+      updateCurrencyOptions();
+    }
     hidden = snapshot.visible === false;
-    const totalBtc = Number(snapshot.totalBtc || 0).toLocaleString('en-US', { minimumFractionDigits: 8, maximumFractionDigits: 8 });
+    const totalValue = Number(snapshot.totalValue || 0);
+    const currencyPrice = Number(snapshot.currencyPrices?.[cur]);
+    const kesPerUsd = Number(snapshot.kesPerUsd) || price.kes / price.usd;
     const total = cur === 'BTC'
-      ? totalBtc
-      : nf(Number(snapshot.totalValue || 0), 2, 2);
-    const fiat = cur === 'BTC'
-      ? snapshot.fiatText
-      : `${totalBtc} BTC`;
+      ? currencyFmt(Number(snapshot.totalBtc || 0), cur)
+      : cur === 'USDT'
+        ? currencyFmt(totalValue, cur)
+        : cur === 'KES'
+          ? currencyFmt(totalValue * kesPerUsd, cur)
+          : currencyFmt(currencyPrice > 0 ? totalValue / currencyPrice : NaN, cur);
     $('#total').dataset.mask = '••••••';
     $('#fiat').dataset.mask = '≈••••••';
     $('#pnl').dataset.mask = '••••••';
     $('#unit').textContent = cur;
     setVal('total', total);
-    setVal('fiat', fiat);
+    setVal('fiat', snapshot.fiatText);
     setVal('pnl', snapshot.pnlText, Number(snapshot.dailyChange || 0) < 0? 'pnl-neg': 'pnl-pos');
     $('#eye-toggle').setAttribute('aria-pressed', String(hidden));
     $('#eye-open-icon').style.display = hidden? 'none': 'block';
     $('#eye-closed-icon').style.display = hidden? 'block': 'none';
     renderParentAssets(snapshot.assets);
+    renderRecentTransactions(snapshot.recentTransactions);
     return true;
   }
 
@@ -945,10 +1171,19 @@
     if (syncFromParent()) return;
     const sol = HOLD.SOL * price.SOL, xrp = HOLD.XRP * price.XRP, total = OTHER_BTC + sol + xrp;
     const tK = total * price.kes, tU = total * price.usd;
-    const main = cur === 'BTC' ? btcFmt(total) : cur === 'USD' ? nf(tU, 2, 2) : nf(tK, 2, 2);
+    const currencyAmount = cur === 'BTC'
+      ? total
+      : cur === 'ETH'
+        ? tU / price.ETH
+        : cur === 'BNB'
+          ? tU / price.BNB
+          : cur === 'USDT'
+            ? tU
+            : tK;
+    const main = cur === 'BTC' ? btcFmt(total) : currencyFmt(currencyAmount, cur);
     setVal('total', main);
-    $('#unit').textContent = cur === 'KES' ? 'KSh' : cur;
-    setVal('fiat', cur === 'KES' ? '\u2248 $' + nf(tU, 2, 2) : '\u2248 KSh' + nf(tK, 2, 2));
+    $('#unit').textContent = cur;
+    setVal('fiat', '\u2248 KSh ' + nf(tK, 2, 2));
     const dp = tK - DAY_START;
     setVal('pnl', kes(dp) + ' ' + pct(dp / DAY_BASE * 100), dp < 0 ? 'pnl-neg' : 'pnl-pos');
     setVal('sol-btc', nf(sol, 8, 8) + ' BTC'); setVal('xrp-btc', nf(xrp, 8, 8) + ' BTC');
@@ -961,10 +1196,10 @@
     if (syncFromParent()) return;
     try {
       const [t, fx] = await Promise.all([
-        getJSON('https://api.binance.com/api/v3/ticker/price?symbols=' + encodeURIComponent('["BTCUSDT","SOLBTC","XRPBTC"]')),
+        getJSON('https://api.binance.com/api/v3/ticker/price?symbols=' + encodeURIComponent('["BTCUSDT","ETHUSDT","BNBUSDT","SOLBTC","XRPBTC"]')),
         getJSON('https://open.er-api.com/v6/latest/USD')]);
       const p = Object.fromEntries(t.map(x => [x.symbol, parseFloat(x.price)]));
-      price = { usd: p.BTCUSDT, kes: p.BTCUSDT * fx.rates.KES, SOL: p.SOLBTC, XRP: p.XRPBTC };
+      price = { usd: p.BTCUSDT, kes: p.BTCUSDT * fx.rates.KES, ETH: p.ETHUSDT, BNB: p.BNBUSDT, SOL: p.SOLBTC, XRP: p.XRPBTC };
       paint();
     } catch (e) { /* offline or blocked: keep the last numbers */ }
   }
@@ -1004,13 +1239,23 @@
   const list = (title, items, fn) => { openSheet(`<h3>${title}</h3>` + items.map(([a, b]) => `<div class="li" data-k="${a}"><span>${a}</span><small>${b || ''}</small></div>`).join('')); sheet.querySelectorAll('.li').forEach(li => li.onclick = () => fn(li.dataset.k)); };
 
   const actions = {
-    'Add Funds': () => form('Add Funds', `<label>Coin</label><select>${opts(COINS)}</select><label>Method</label><select><option>Deposit crypto</option><option>Buy with M-Pesa (P2P)</option><option>Buy with card</option></select><label>Amount</label><input type="number" min="0" step="any" placeholder="0.00">`, 'Continue', 'Deposit request created'),
+    'Add Funds': () => {
+      const app = window.parent;
+      if (app !== window && typeof app.openAddFundsPage === 'function') return;
+      form('Add Funds', `<label>Coin</label><select>${opts(COINS)}</select><label>Method</label><select><option>Deposit crypto</option><option>Buy with M-Pesa (P2P)</option><option>Buy with card</option></select><label>Amount</label><input type="number" min="0" step="any" placeholder="0.00">`, 'Continue', 'Deposit request created');
+    },
     'Send': () => form('Send', `<label>Coin</label><select>${opts(COINS)}</select><label>Address</label><input type="text" placeholder="Recipient address"><label>Amount</label><input type="number" min="0" step="any" placeholder="0.00">`, 'Send', 'Transfer submitted'),
     'Transfer': () => form('Transfer', `<label>From</label><select><option>Funding</option><option>Spot</option><option>Futures</option></select><label>To</label><select><option>Spot</option><option>Funding</option><option>Futures</option></select><label>Coin</label><select>${opts(COINS)}</select><label>Amount</label><input type="number" min="0" step="any" placeholder="0.00">`, 'Confirm transfer', 'Transfer completed'),
     'Earn': () => list('Earn', [['Flexible Savings', 'up to 4.2% APR'], ['Locked Staking', 'up to 7.8% APR'], ['Liquid Staking', 'up to 5.1% APR']], (k) => { closeSheet(); say(k + ' selected'); }),
-    'History': () => list('History', [['Crypto withdraw 5.09 USDT', 'Completed']], () => {}),
-    'Withdraw 5.09 USDT (Completed)': () => openSheet('<h3>Crypto withdraw</h3><div class="li"><span>Amount</span><small>5.09 USDT</small></div><div class="li"><span>Status</span><small>Completed</small></div>'),
-    'Currency: BTC': () => list('Display currency', getParentSnapshot()? [['BTC'], ['USD']]: [['BTC'], ['USD'], ['KES']], (k) => { cur = k; closeSheet(); paint(); say('Display currency: ' + k); }),
+    'History': () => {
+      const host = window.parent;
+      if (host !== window && typeof host.openMobileAssetsHistory === 'function') {
+        host.openMobileAssetsHistory();
+        return;
+      }
+      list('Select History', [['Assets', 'Overall, Deposit, Withdraw, Fiat Buy & Sell, Convert, Pay, Transfer, Distribution...'], ['My Trades', 'Spot, Cross Margin, Isolated Margin, USDⓈ-M Futures, COIN-M Futures...']], () => {});
+    },
+    'Currency: BTC': toggleCurrencyMenu,
     'Today PNL Details': () => openSheet('<h3>Today\u2018s PNL</h3><p>Profit and loss since the start of the day, based on your holdings and current prices.</p>'),
     'Collapse Balance': () => { const o = $('.quick-actions'); o.style.display = o.style.display === 'none' ? '' : 'none'; },
     'Allocation Settings': () => say('Allocation settings'),
@@ -1067,7 +1312,7 @@
     } else if (action === 'Send') {
       event.preventDefault();
       event.stopImmediatePropagation();
-      if (typeof parentApp.openModal === 'function') parentApp.openModal('withdrawModal');
+      if (typeof parentApp.openWithdrawalModal === 'function') parentApp.openWithdrawalModal();
     } else if (action === 'Transfer') {
       event.preventDefault();
       event.stopImmediatePropagation();

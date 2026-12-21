@@ -1,10 +1,6 @@
 package com.martial0018.exchange;
 
 import android.app.Activity;
-import android.app.Notification;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
@@ -26,28 +22,26 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
-import java.util.ArrayDeque;
-import java.util.Iterator;
-import java.util.LinkedHashSet;
+import com.google.firebase.FirebaseApp;
+import com.google.firebase.messaging.FirebaseMessaging;
+import org.json.JSONObject;
 
 public final class MainActivity extends Activity {
     private static final String EXCHANGE_HOST = "binancetrade.vercel.app";
-    private static final String ACCOUNT_ACTIVITY_CHANNEL_ID = "account_activity";
     private static final int REQUEST_POST_NOTIFICATIONS = 2401;
-    private final ArrayDeque<PendingAccountNotification> pendingAccountNotifications = new ArrayDeque<>();
-    private final LinkedHashSet<String> shownAccountNotificationKeys = new LinkedHashSet<>();
     private WebView webView;
     private ImageView splashView;
     private boolean notificationPermissionRequested;
-    private boolean notificationPermissionDenied;
-    private int nextNotificationId = 1;
+    private boolean missingFirebaseConfigurationLogged;
+    private boolean pageReady;
+    private String deliveredPushToken;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().setStatusBarColor(getColor(R.color.exchange_background));
         getWindow().setNavigationBarColor(getColor(R.color.exchange_background));
-        createAccountActivityNotificationChannel();
+        AccountActivityNotifications.createChannel(this);
 
         webView = new WebView(this);
         WebSettings settings = webView.getSettings();
@@ -68,6 +62,14 @@ public final class MainActivity extends Activity {
             @Override
             public void onPageCommitVisible(WebView view, String url) {
                 showLoadedPage();
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                if (EXCHANGE_HOST.equals(Uri.parse(url).getHost())) {
+                    pageReady = true;
+                    requestFcmToken();
+                }
             }
 
             @Override
@@ -126,112 +128,49 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private void createAccountActivityNotificationChannel() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
-        NotificationManager notificationManager = getSystemService(NotificationManager.class);
-        if (notificationManager == null) {
-            Log.e("BinanceNotifications", "Notification service is unavailable.");
-            return;
-        }
-        NotificationChannel channel = new NotificationChannel(
-                ACCOUNT_ACTIVITY_CHANNEL_ID,
-                "Account activity",
-                NotificationManager.IMPORTANCE_DEFAULT);
-        channel.setDescription("Account activity alerts while Binance is open.");
-        notificationManager.createNotificationChannel(channel);
-    }
-
-    private void queueOrShowAccountActivityNotification(String key, String title, String message) {
-        if (!hasWindowFocus() || !shownAccountNotificationKeys.add(key)) return;
-        if (shownAccountNotificationKeys.size() > 200) {
-            Iterator<String> keys = shownAccountNotificationKeys.iterator();
-            keys.next();
-            keys.remove();
-        }
-        PendingAccountNotification notification = new PendingAccountNotification(title, message);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            if (notificationPermissionDenied) return;
-            if (pendingAccountNotifications.size() == 10) pendingAccountNotifications.removeFirst();
-            pendingAccountNotifications.addLast(notification);
-            if (!notificationPermissionRequested) {
-                notificationPermissionRequested = true;
-                requestPermissions(
-                        new String[] { android.Manifest.permission.POST_NOTIFICATIONS },
-                        REQUEST_POST_NOTIFICATIONS);
+    private void requestFcmToken() {
+        if (FirebaseApp.getApps(this).isEmpty()) {
+            if (!missingFirebaseConfigurationLogged) {
+                Log.w("BinanceNotifications", "FCM is not configured. Add the Firebase Android app configuration to enable push notifications.");
+                missingFirebaseConfigurationLogged = true;
             }
             return;
         }
-        showAccountActivityNotification(notification);
-    }
-
-    private void showAccountActivityNotification(PendingAccountNotification accountNotification) {
-        NotificationManager notificationManager = getSystemService(NotificationManager.class);
-        if (notificationManager == null) {
-            Log.e("BinanceNotifications", "Notification service is unavailable.");
-            return;
-        }
-        Intent launchIntent = new Intent(this, MainActivity.class);
-        launchIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        PendingIntent contentIntent = PendingIntent.getActivity(
-                this,
-                nextNotificationId,
-                launchIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                ? new Notification.Builder(this, ACCOUNT_ACTIVITY_CHANNEL_ID)
-                : new Notification.Builder(this);
-        Notification notification = builder
-                .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setContentTitle(accountNotification.title)
-                .setContentText(accountNotification.message)
-                .setStyle(new Notification.BigTextStyle().bigText(accountNotification.message))
-                .setContentIntent(contentIntent)
-                .setCategory(Notification.CATEGORY_STATUS)
-                .setVisibility(Notification.VISIBILITY_PRIVATE)
-                .setAutoCancel(true)
-                .build();
-        notificationManager.notify(nextNotificationId++, notification);
+        FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+            if (!task.isSuccessful()) {
+                Log.e("BinanceNotifications", "Could not retrieve the FCM registration token.", task.getException());
+                return;
+            }
+            String token = task.getResult();
+            if (token == null || token.equals(deliveredPushToken) || webView == null || !pageReady) return;
+            deliveredPushToken = token;
+            String javascript = "window.dispatchEvent(new CustomEvent('exchange-push-token', { detail: "
+                    + JSONObject.quote(token)
+                    + " }));";
+            webView.evaluateJavascript(javascript, null);
+        });
     }
 
     @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode != REQUEST_POST_NOTIFICATIONS) return;
-        if (grantResults.length == 0 || grantResults[0] != PackageManager.PERMISSION_GRANTED) {
-            notificationPermissionDenied = true;
-            pendingAccountNotifications.clear();
-            return;
-        }
-        while (!pendingAccountNotifications.isEmpty()) {
-            showAccountActivityNotification(pendingAccountNotifications.removeFirst());
-        }
+    protected void onResume() {
+        super.onResume();
+        if (pageReady) requestFcmToken();
     }
 
     private final class AccountActivityBridge {
         @JavascriptInterface
-        public void show(String key, String title, String message) {
-            String safeKey = safeNotificationText(key, "", 160);
-            if (safeKey.isEmpty()) return;
-            String safeTitle = safeNotificationText(title, "Account activity", 100);
-            String safeMessage = safeNotificationText(message, safeTitle, 500);
-            runOnUiThread(() -> queueOrShowAccountActivityNotification(safeKey, safeTitle, safeMessage));
-        }
-    }
-
-    private static String safeNotificationText(String value, String fallback, int maxLength) {
-        if (value == null || value.trim().isEmpty()) return fallback;
-        String text = value.trim();
-        return text.length() <= maxLength ? text : text.substring(0, maxLength);
-    }
-
-    private static final class PendingAccountNotification {
-        private final String title;
-        private final String message;
-
-        private PendingAccountNotification(String title, String message) {
-            this.title = title;
-            this.message = message;
+        public void requestNotificationPermission() {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return;
+            runOnUiThread(() -> {
+                if (notificationPermissionRequested
+                        || checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+                    return;
+                }
+                notificationPermissionRequested = true;
+                requestPermissions(
+                        new String[] { android.Manifest.permission.POST_NOTIFICATIONS },
+                        REQUEST_POST_NOTIFICATIONS);
+            });
         }
     }
 
@@ -246,6 +185,7 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        pageReady = false;
         if (webView != null) {
             webView.stopLoading();
             webView.destroy();

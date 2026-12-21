@@ -6,6 +6,7 @@
     "deploy": "vercel deploy --prod"
   },
   "dependencies": {
+    "firebase-admin": "^13.5.0",
     "postgres": "^3.4.7"
   },
   "engines": {

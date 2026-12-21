@@ -11,6 +11,7 @@ const {
     verifyPassword
 } = require('../_lib/http');
 const { sendTelegramActivity } = require('../_lib/telegram-alerts');
+const { sendAccountActivityPush } = require('../_lib/firebase-messaging');
 
 module.exports = async function handler(req, res) {
     if (req.method !== 'POST') return methodNotAllowed(res, ['POST']);
@@ -75,7 +76,14 @@ module.exports = async function handler(req, res) {
                       transactions, notifications, balance_jobs, open_orders, order_history,
                       futures_positions, created_at, updated_at, xmin::text AS version
         `;
-        await sendTelegramActivity('User signed in', loggedInUser);
+        await Promise.all([
+            sendTelegramActivity('User signed in', loggedInUser),
+            sendAccountActivityPush(loggedInUser.id, {
+                eventId: `notification:${loginNotification.id}`,
+                title: loginNotification.title,
+                body: loginNotification.message
+            })
+        ]);
         sendJson(res, 200, { user: publicUser(loggedInUser) });
     } catch (error) {
         handleError(res, error, 'Unable to sign in');

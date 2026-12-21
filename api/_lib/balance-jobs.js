@@ -1,6 +1,7 @@
 const { getDb } = require('./db');
 const { normalizeUserJsonFields } = require('./account-json');
 const { sendTelegramActivity } = require('./telegram-alerts');
+const { sendAccountActivityPushBatch } = require('./firebase-messaging');
 
 function clone(value) {
     return JSON.parse(JSON.stringify(value));
@@ -110,6 +111,13 @@ async function completeDueBalanceJobs(userId) {
             user,
             details
         );
+        await sendAccountActivityPushBatch(user.id, completedJobs.map((job) => ({
+            eventId: `notification:${job.completionNotificationId || `${job.id}-completed`}`,
+            title: job.operation === 'withdrawal' ? 'Withdrawal completed' : 'Balance transaction completed',
+            body: job.operation === 'withdrawal'
+                ? `Your withdrawal record for ${formatAmount(job.amount)} ${job.asset} has completed.`
+                : `${formatAmount(job.amount)} ${job.asset} has been credited to your account.`
+        })));
     }
     return user;
 }
