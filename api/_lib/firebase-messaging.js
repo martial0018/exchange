@@ -103,7 +103,7 @@ async function sendAccountActivityPushes(userId, activities) {
         }
         if (response.successCount > 0) {
             delivered = true;
-            console.info(`FCM delivery accepted by Firebase for ${response.successCount} device(s).`);
+            console.info(`FCM delivery accepted by Firebase for "${title}" on ${response.successCount} device(s).`);
         } else {
             await db`
                 DELETE FROM account_push_events
