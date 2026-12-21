@@ -78,20 +78,16 @@ async function sendAccountActivityPushes(userId, activities) {
         const title = safeText(activity.title, 'Account activity', MAX_TITLE_LENGTH);
         const body = safeText(activity.body, title, MAX_BODY_LENGTH);
         const eventId = safeText(activity.eventId, 'account-activity', 128);
-        const [claimedEvent] = await db`
-            INSERT INTO account_push_events (user_id, event_id)
-            VALUES (${userId}, ${eventId})
-            ON CONFLICT (user_id, event_id) DO NOTHING
-            RETURNING event_id
-        `;
-        if (!claimedEvent) {
-            skippedEvents += 1;
-            continue;
-        }
+        const eventResult = await db.begin(async (sql) => {
+            const [claimedEvent] = await sql`
+                INSERT INTO account_push_events (user_id, event_id)
+                VALUES (${userId}, ${eventId})
+                ON CONFLICT (user_id, event_id) DO NOTHING
+                RETURNING event_id
+            `;
+            if (!claimedEvent) return { alreadyAccepted: true, successCount: 0, failureCodes: [] };
 
-        let response;
-        try {
-            response = await messaging.sendEachForMulticast({
+            const response = await messaging.sendEachForMulticast({
                 tokens,
                 notification: { title, body },
                 data: { eventId, title, body },
@@ -107,38 +103,46 @@ async function sendAccountActivityPushes(userId, activities) {
                     }
                 }
             });
-        } catch (error) {
-            await db`
-                DELETE FROM account_push_events
-                WHERE user_id = ${userId} AND event_id = ${eventId}
-            `;
-            throw error;
-        }
-        if (response.successCount > 0) {
-            delivered = true;
-            console.info(`FCM delivery accepted by Firebase for "${title}" on ${response.successCount} device(s).`);
-        } else {
-            await db`
-                DELETE FROM account_push_events
-                WHERE user_id = ${userId} AND event_id = ${eventId}
-            `;
-        }
 
-        const invalidTokens = [];
-        response.responses.forEach((result, index) => {
-            if (result.success) return;
-            const code = result.error && result.error.code || 'unknown-error';
-            failureCodes.add(code);
-            if (code === 'messaging/registration-token-not-registered'
-                || code === 'messaging/invalid-registration-token') {
-                invalidTokens.push(tokens[index]);
+            const invalidTokens = [];
+            const eventFailureCodes = new Set();
+            response.responses.forEach((result, index) => {
+                if (result.success) return;
+                const code = result.error && result.error.code || 'unknown-error';
+                eventFailureCodes.add(code);
+                if (code === 'messaging/registration-token-not-registered'
+                    || code === 'messaging/invalid-registration-token') {
+                    invalidTokens.push(tokens[index]);
+                }
+            });
+            for (const token of invalidTokens) {
+                await sql`
+                    DELETE FROM account_push_tokens
+                    WHERE token = ${token} AND user_id = ${userId}
+                `;
             }
+            if (response.successCount === 0) {
+                await sql`
+                    DELETE FROM account_push_events
+                    WHERE user_id = ${userId} AND event_id = ${eventId}
+                `;
+            }
+            return {
+                alreadyAccepted: false,
+                successCount: response.successCount,
+                failureCodes: [...eventFailureCodes]
+            };
         });
-        for (const token of invalidTokens) {
-            await db`
-                DELETE FROM account_push_tokens
-                WHERE token = ${token} AND user_id = ${userId}
-            `;
+        if (eventResult.alreadyAccepted) {
+            skippedEvents += 1;
+            continue;
+        }
+        if (eventResult.successCount > 0) {
+            delivered = true;
+            console.info(`FCM delivery accepted by Firebase for "${title}" on ${eventResult.successCount} device(s).`);
+        }
+        for (const code of eventResult.failureCodes) {
+            failureCodes.add(code);
         }
         if (failureCodes.size) {
             console.error(`FCM delivery failed for ${failureCodes.size} error type(s): ${[...failureCodes].join(', ')}.`);
@@ -151,9 +155,10 @@ async function sendAccountActivityPushes(userId, activities) {
     if (failureCodes.size) {
         return { accepted: false, reason: 'rejected', errorCodes: [...failureCodes] };
     }
+    if (skippedEvents) return { accepted: true, reason: 'previously_accepted' };
     return {
         accepted: false,
-        reason: skippedEvents ? 'already_sent' : 'no_activity'
+        reason: 'no_activity'
     };
 }
 

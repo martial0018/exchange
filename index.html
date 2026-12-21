@@ -14932,10 +14932,11 @@
         ? `Firebase rejected the message${errorCodes ? ` (${errorCodes})` : ''}.`
         : reason === 'send_error'
          ? `The server could not send the message${pushStatus.errorCode ? ` (${pushStatus.errorCode})` : ''}.`
-         : reason === 'already_sent'
-          ? 'This notification event was already processed; no new push was sent.'
-          : 'The server could not confirm push delivery. Check server logs for the send error.';
+         : 'The server could not confirm push delivery. Check server logs for the send error.';
      notify(`Credit saved, but the processing push was not accepted. ${statusMessage}`);
+    } else if (payload.action === 'balance_credit'
+     && pushStatus && pushStatus.reason === 'previously_accepted') {
+     notify('Firebase had already accepted this processing push during device registration. No duplicate push was sent.');
     } else {
      notify(payload.action === 'balance_credit'
       ? `${payload.amount.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${payload.asset} credit is processing for ${user.username}${isLocalPreviewMode() ? ' (local preview only; no phone push is sent)' : ''}`
