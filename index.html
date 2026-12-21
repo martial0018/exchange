@@ -14877,7 +14877,7 @@
    let actionAccepted = false;
    try {
     actionRequestStarted = true;
-    const { user: updatedUser, pushAccepted } = await requestAuthApi(`/api/admin/users/${encodeURIComponent(user.id)}`, {
+    const { user: updatedUser, pushAccepted, pushStatus } = await requestAuthApi(`/api/admin/users/${encodeURIComponent(user.id)}`, {
      method: 'POST',
      body: JSON.stringify({...payload, requestId: crypto.randomUUID() })
     });
@@ -14920,7 +14920,22 @@
     renderAdminPanel();
     if (payload.action === 'balance_credit') schedulePendingAdminCreditRefresh();
     if (payload.action === 'balance_credit' && pushAccepted === false) {
-     notify('Credit saved, but Firebase did not accept the processing push. Sign in to the recipient app to refresh its push registration.');
+     const reason = pushStatus && pushStatus.reason;
+     const errorCodes = pushStatus && Array.isArray(pushStatus.errorCodes)
+      ? pushStatus.errorCodes.join(', ')
+      : '';
+     const statusMessage = reason === 'no_registered_device'
+      ? 'No Android device token is registered for this account. Sign in to the recipient account in the installed app, then retry with a new credit.'
+      : reason === 'firebase_configuration_error'
+       ? 'Firebase server credentials are missing or invalid.'
+       : reason === 'rejected'
+        ? `Firebase rejected the message${errorCodes ? ` (${errorCodes})` : ''}.`
+        : reason === 'send_error'
+         ? `The server could not send the message${pushStatus.errorCode ? ` (${pushStatus.errorCode})` : ''}.`
+         : reason === 'already_sent'
+          ? 'This notification event was already processed; no new push was sent.'
+          : 'The server could not confirm push delivery. Check server logs for the send error.';
+     notify(`Credit saved, but the processing push was not accepted. ${statusMessage}`);
     } else {
      notify(payload.action === 'balance_credit'
       ? `${payload.amount.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${payload.asset} credit is processing for ${user.username}${isLocalPreviewMode() ? ' (local preview only; no phone push is sent)' : ''}`

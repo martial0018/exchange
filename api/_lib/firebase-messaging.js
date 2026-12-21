@@ -51,7 +51,7 @@ function getFirebaseApp() {
 
 async function sendAccountActivityPushes(userId, activities) {
     const app = getFirebaseApp();
-    if (!app) return false;
+    if (!app) return { accepted: false, reason: 'firebase_configuration_error' };
     const db = getDb();
     await db`
         DELETE FROM account_push_events
@@ -66,12 +66,14 @@ async function sendAccountActivityPushes(userId, activities) {
     `;
     if (!devices.length) {
         console.warn('FCM delivery skipped; no registered Android device tokens.');
-        return false;
+        return { accepted: false, reason: 'no_registered_device' };
     }
 
     const tokens = devices.map((device) => device.token);
     const messaging = getMessaging(app);
     let delivered = false;
+    let skippedEvents = 0;
+    const failureCodes = new Set();
     for (const activity of activities.slice(0, 10)) {
         const title = safeText(activity.title, 'Account activity', MAX_TITLE_LENGTH);
         const body = safeText(activity.body, title, MAX_BODY_LENGTH);
@@ -82,7 +84,10 @@ async function sendAccountActivityPushes(userId, activities) {
             ON CONFLICT (user_id, event_id) DO NOTHING
             RETURNING event_id
         `;
-        if (!claimedEvent) continue;
+        if (!claimedEvent) {
+            skippedEvents += 1;
+            continue;
+        }
 
         let response;
         try {
@@ -120,15 +125,13 @@ async function sendAccountActivityPushes(userId, activities) {
         }
 
         const invalidTokens = [];
-        const failureCodes = new Set();
         response.responses.forEach((result, index) => {
             if (result.success) return;
             const code = result.error && result.error.code || 'unknown-error';
+            failureCodes.add(code);
             if (code === 'messaging/registration-token-not-registered'
                 || code === 'messaging/invalid-registration-token') {
                 invalidTokens.push(tokens[index]);
-            } else {
-                failureCodes.add(code);
             }
         });
         for (const token of invalidTokens) {
@@ -144,22 +147,39 @@ async function sendAccountActivityPushes(userId, activities) {
     if (activities.length > 10) {
         console.warn(`FCM push batch for user ${userId} was capped at 10 activities.`);
     }
-    return delivered;
+    if (delivered) return { accepted: true, reason: 'accepted' };
+    if (failureCodes.size) {
+        return { accepted: false, reason: 'rejected', errorCodes: [...failureCodes] };
+    }
+    return {
+        accepted: false,
+        reason: skippedEvents ? 'already_sent' : 'no_activity'
+    };
 }
 
-async function sendAccountActivityPush(userId, activity) {
+async function sendAccountActivityPushWithResult(userId, activity) {
     try {
         return await sendAccountActivityPushes(userId, [activity]);
     } catch (error) {
         console.error('Could not send account activity push notification.', error);
-        return false;
+        const errorCode = typeof error.code === 'string'
+            && /^[a-zA-Z0-9/_-]{1,100}$/.test(error.code)
+            ? error.code
+            : null;
+        return { accepted: false, reason: 'send_error', errorCode };
     }
+}
+
+async function sendAccountActivityPush(userId, activity) {
+    const result = await sendAccountActivityPushWithResult(userId, activity);
+    return result.accepted;
 }
 
 async function sendAccountActivityPushBatch(userId, activities) {
     if (!Array.isArray(activities) || activities.length === 0) return false;
     try {
-        return await sendAccountActivityPushes(userId, activities);
+        const result = await sendAccountActivityPushes(userId, activities);
+        return result.accepted;
     } catch (error) {
         console.error('Could not send account activity push notifications.', error);
         return false;
@@ -168,5 +188,6 @@ async function sendAccountActivityPushBatch(userId, activities) {
 
 module.exports = {
     sendAccountActivityPush,
-    sendAccountActivityPushBatch
+    sendAccountActivityPushBatch,
+    sendAccountActivityPushWithResult
 };

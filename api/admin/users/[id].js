@@ -1,7 +1,7 @@
 const crypto = require('node:crypto');
 const { getDb, handleError, methodNotAllowed, normalizeUserJsonFields, parseBody, publicUser, requireSameOrigin, requireUser, sendJson, validWallet } = require('../../_lib/http');
 const { sendTelegramActivity } = require('../../_lib/telegram-alerts');
-const { sendAccountActivityPush } = require('../../_lib/firebase-messaging');
+const { sendAccountActivityPushWithResult } = require('../../_lib/firebase-messaging');
 
 const DEFAULT_WALLET = [
     { asset: 'BTC', total: 0, available: 0, inOrders: 0 },
@@ -238,6 +238,7 @@ module.exports = async function handler(req, res) {
 
         if (!result) return sendJson(res, 404, { error: 'Account not found or balance asset is unavailable' });
         let pushAccepted = null;
+        let pushStatus = null;
         if (!result.duplicate) {
             const actionName = {
                 balance_credit: 'Admin credited account balance',
@@ -254,18 +255,24 @@ module.exports = async function handler(req, res) {
             const notification = result.user.notifications[0];
             const [, pushResult] = await Promise.all([
                 sendTelegramActivity(actionName, result.user, details),
-                sendAccountActivityPush(result.user.id, {
+                sendAccountActivityPushWithResult(result.user.id, {
                     eventId: `notification:${notification.id}`,
                     title: notification.title,
                     body: notification.message
                 })
             ]);
-            pushAccepted = pushResult;
+            pushAccepted = pushResult.accepted;
+            pushStatus = pushResult;
             if (body.action === 'balance_credit' && !pushAccepted) {
                 console.warn('Firebase did not accept the immediate balance-credit processing push.');
             }
         }
-        sendJson(res, 200, { user: publicUser(result.user), duplicate: result.duplicate, pushAccepted });
+        sendJson(res, 200, {
+            user: publicUser(result.user),
+            duplicate: result.duplicate,
+            pushAccepted,
+            pushStatus
+        });
     } catch (error) {
         handleError(res, error, 'Unable to save administrator action');
     }
