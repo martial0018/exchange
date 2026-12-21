@@ -343,6 +343,21 @@
     left: env(safe-area-inset-left);
    }
   }
+  #pullToRefreshSpotlight {
+   position: fixed;
+   top: 0;
+   right: 0;
+   left: 0;
+   z-index: 99;
+   height: 140px;
+   background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.18) 0%, rgba(31,38,48,0) 72%);
+   opacity: 0;
+   pointer-events: none;
+   transition: opacity 220ms ease;
+  }
+  #pullToRefreshSpotlight.visible {
+   opacity: 1;
+  }
   #pullToRefreshIndicator {
    position: fixed;
    top: var(--pull-refresh-indicator-top, 0px);
@@ -350,13 +365,12 @@
    left: 0;
    z-index: 100;
    display: flex;
-   height: 92px;
+   height: 56px;
    align-items: center;
    justify-content: center;
-   background: #202630;
+   background: transparent;
    opacity: 0;
    pointer-events: none;
-   transition: opacity 200ms ease;
   }
   #pullToRefreshIndicator.visible {
    opacity: 1;
@@ -364,47 +378,44 @@
   #pullToRefreshIndicator .binance-loader {
    width: 38px;
    height: 38px;
-   transform: translateY(10px);
   }
-  #pullToRefreshIndicator .b-diamond {
+  #pullToRefreshIndicator .b-stage {
    fill: #f0b90b;
+   opacity: 0;
    transform-origin: 20px 20px;
-   transition: transform 80ms linear;
+   transition: opacity 140ms ease, transform 180ms ease;
   }
-  #pullToRefreshIndicator.refreshing .d-top {
-   animation: pullRefreshConvergeTop 900ms ease-in-out infinite;
+  #pullToRefreshIndicator.refreshing .stage-1 {
+   animation: pullRefreshShowStage1 1.8s infinite;
   }
-  #pullToRefreshIndicator.refreshing .d-bottom {
-   animation: pullRefreshConvergeBottom 900ms ease-in-out infinite;
+  #pullToRefreshIndicator.refreshing .stage-2 {
+   animation: pullRefreshShowStage2 1.8s infinite;
   }
-  #pullToRefreshIndicator.refreshing .d-left {
-   animation: pullRefreshConvergeLeft 900ms ease-in-out infinite;
+  #pullToRefreshIndicator.refreshing .stage-3 {
+   animation: pullRefreshShowStage3 1.8s infinite;
   }
-  #pullToRefreshIndicator.refreshing .d-right {
-   animation: pullRefreshConvergeRight 900ms ease-in-out infinite;
+  #pullToRefreshIndicator.refreshing .stage-4 {
+   animation: pullRefreshShowStage4 1.8s infinite;
   }
-  #pullToRefreshIndicator.refreshing .d-center {
-   animation: pullRefreshPulseCenter 900ms ease-in-out infinite;
+  @keyframes pullRefreshShowStage1 {
+   0%, 24% { opacity: 1; transform: scale(1); }
+   28%, 94% { opacity: 0; transform: scale(.92); }
+   100% { opacity: 1; transform: scale(1); }
   }
-  @keyframes pullRefreshConvergeTop {
-   0%, 100% { transform: translate(0, 0); opacity: 1; }
-   50% { transform: translate(0, 9px); opacity: 0.92; }
+  @keyframes pullRefreshShowStage2 {
+   0%, 23% { opacity: 0; transform: scale(.88); }
+   28%, 49% { opacity: 1; transform: scale(1); }
+   54%, 100% { opacity: 0; transform: scale(.88); }
   }
-  @keyframes pullRefreshConvergeBottom {
-   0%, 100% { transform: translate(0, 0); opacity: 1; }
-   50% { transform: translate(0, -9px); opacity: 0.92; }
+  @keyframes pullRefreshShowStage3 {
+   0%, 48% { opacity: 0; transform: scale(.82); }
+   53%, 74% { opacity: 1; transform: scale(1); }
+   79%, 100% { opacity: 0; transform: scale(.82); }
   }
-  @keyframes pullRefreshConvergeLeft {
-   0%, 100% { transform: translate(0, 0); opacity: 1; }
-   50% { transform: translate(9px, 0); opacity: 0.92; }
-  }
-  @keyframes pullRefreshConvergeRight {
-   0%, 100% { transform: translate(0, 0); opacity: 1; }
-   50% { transform: translate(-9px, 0); opacity: 0.92; }
-  }
-  @keyframes pullRefreshPulseCenter {
-   0%, 100% { transform: scale(1); }
-   50% { transform: scale(1.25); }
+  @keyframes pullRefreshShowStage4 {
+   0%, 73% { opacity: 0; transform: scale(.75); }
+   78%, 93% { opacity: 1; transform: scale(1); }
+   98%, 100% { opacity: 0; transform: scale(.75); }
   }
   #appBody.pull-refresh-pulling > [data-pull-to-refresh]:not(.hidden),
   #appBody.pull-refresh-settling > [data-pull-to-refresh]:not(.hidden) {
@@ -418,10 +429,6 @@
   }
   #appBody.pull-refresh-refreshing > .assets-section-tabs {
    visibility: visible;
-  }
-  #appBody.pull-refresh-refreshing > #refinedTopNavigation {
-   visibility: hidden;
-   pointer-events: none;
   }
   #pullToRefreshIndicator .pull-refresh-status {
    position: absolute;
@@ -3970,13 +3977,30 @@
 </head>
 <body id="appBody" class="bg-binanceBg text-binanceText font-sans h-screen flex flex-col overflow-hidden select-none">
 <div id="sessionRestoreScreen" aria-hidden="true"></div>
+<div id="pullToRefreshSpotlight" aria-hidden="true"></div>
 <div id="pullToRefreshIndicator" role="status" aria-live="polite" aria-atomic="true">
  <svg class="binance-loader" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <polygon class="b-diamond d-center" points="20,16 24,20 20,24 16,20"></polygon>
-  <polygon class="b-diamond d-top" points="20,6 24,10 20,14 16,10"></polygon>
-  <polygon class="b-diamond d-bottom" points="20,26 24,30 20,34 16,30"></polygon>
-  <polygon class="b-diamond d-left" points="10,16 14,20 10,24 6,20"></polygon>
-  <polygon class="b-diamond d-right" points="30,16 34,20 30,24 26,20"></polygon>
+  <g class="b-stage stage-1">
+   <polygon points="20,4.5 28.8,13.3 25.6,16.5 20,10.9 14.4,16.5 11.2,13.3"></polygon>
+   <polygon points="20,35.5 11.2,26.7 14.4,23.5 20,29.1 25.6,23.5 28.8,26.7"></polygon>
+   <polygon points="8.2,16.8 11.4,20 8.2,23.2 5,20"></polygon>
+   <polygon points="31.8,16.8 35,20 31.8,23.2 28.6,20"></polygon>
+   <polygon points="20,16.4 23.6,20 20,23.6 16.4,20"></polygon>
+  </g>
+  <g class="b-stage stage-2">
+   <polygon points="20,7.5 28.2,16.8 20,23 11.8,16.8"></polygon>
+   <polygon points="20,17 28.2,23.2 20,32.5 11.8,23.2"></polygon>
+  </g>
+  <g class="b-stage stage-3">
+   <polygon points="20,17.2 22.8,20 20,22.8 17.2,20"></polygon>
+   <polygon points="20,9.2 22.8,12 20,14.8 17.2,12"></polygon>
+   <polygon points="20,25.2 22.8,28 20,30.8 17.2,28"></polygon>
+   <polygon points="12,17.2 14.8,20 12,22.8 9.2,20"></polygon>
+   <polygon points="28,17.2 30.8,20 28,22.8 25.2,20"></polygon>
+  </g>
+  <g class="b-stage stage-4">
+   <polygon points="20,14.8 25.2,20 20,25.2 14.8,20"></polygon>
+  </g>
  </svg>
  <span class="pull-refresh-status" data-pull-refresh-label>Pull to refresh</span>
 </div>
@@ -15989,15 +16013,12 @@
   function setupPullToRefresh() {
    const indicator = document.getElementById('pullToRefreshIndicator');
    const label = indicator?.querySelector('[data-pull-refresh-label]');
+   const spotlight = document.getElementById('pullToRefreshSpotlight');
    const appBody = document.getElementById('appBody');
-   const diamonds = {
-    top: indicator?.querySelector('.d-top'),
-    bottom: indicator?.querySelector('.d-bottom'),
-    left: indicator?.querySelector('.d-left'),
-    right: indicator?.querySelector('.d-right')
-   };
-   if (!indicator || !label || !appBody
-    || !diamonds.top || !diamonds.bottom || !diamonds.left || !diamonds.right) return;
+   const stages = Array.from(indicator?.querySelectorAll('.b-stage') || []);
+   if (!indicator || !label || !spotlight || !appBody || stages.length !== 4) return;
+   const refreshHeaders = Array.from(appBody.children)
+    .filter((element) => element.matches('header, .assets-section-tabs'));
    let startY = 0;
    let pullDistance = 0;
    let tracking = false;
@@ -16006,11 +16027,28 @@
    let isRefreshing = false;
    let isSettling = false;
    let settleTimer = null;
-   const maxPull = 110;
-   const threshold = 68;
+   const maxPull = 96;
+   const threshold = 58;
 
-   const resetDiamonds = () => {
-    Object.values(diamonds).forEach((diamond) => diamond.style.removeProperty('transform'));
+   const resetStages = () => {
+    stages.forEach((stage) => {
+     stage.style.removeProperty('opacity');
+     stage.style.removeProperty('transform');
+    });
+   };
+
+   const setHeaderOpacity = (opacity, animate = false) => {
+    refreshHeaders.forEach((header) => {
+     header.style.transition = animate ? 'opacity 220ms ease' : 'none';
+     header.style.opacity = String(opacity);
+    });
+   };
+
+   const resetHeaderStyles = () => {
+    refreshHeaders.forEach((header) => {
+     header.style.removeProperty('opacity');
+     header.style.removeProperty('transition');
+    });
    };
 
    const settlePull = () => {
@@ -16023,7 +16061,10 @@
     appBody.classList.add('pull-refresh-settling');
     appBody.style.setProperty('--pull-refresh-content-offset', '0px');
     indicator.style.opacity = '0';
-    resetDiamonds();
+    indicator.classList.remove('refreshing');
+    spotlight.style.opacity = '0';
+    setHeaderOpacity(1, true);
+    resetStages();
     label.textContent = 'Pull to refresh';
     window.clearTimeout(settleTimer);
     settleTimer = window.setTimeout(() => {
@@ -16032,6 +16073,9 @@
      indicator.classList.remove('visible', 'refreshing');
      indicator.style.removeProperty('opacity');
      indicator.style.removeProperty('--pull-refresh-indicator-top');
+     spotlight.classList.remove('visible');
+     spotlight.style.removeProperty('opacity');
+     resetHeaderStyles();
      isSettling = false;
      settleTimer = null;
     }, 250);
@@ -16083,10 +16127,18 @@
     appBody.style.setProperty('--pull-refresh-content-offset', `${pullDistance}px`);
     indicator.classList.add('visible');
     indicator.style.opacity = String(progress);
-    diamonds.top.style.transform = `translateY(${progress * 6}px)`;
-    diamonds.bottom.style.transform = `translateY(${-progress * 6}px)`;
-    diamonds.left.style.transform = `translateX(${progress * 6}px)`;
-    diamonds.right.style.transform = `translateX(${-progress * 6}px)`;
+    indicator.classList.remove('refreshing');
+    spotlight.classList.add('visible');
+    spotlight.style.opacity = String(Math.min(1, progress * 1.15));
+    setHeaderOpacity(Math.max(0.18, 1 - progress * 0.82));
+    resetStages();
+    if (progress < 0.72) {
+     stages[3].style.opacity = String(Math.min(1, progress / 0.72));
+     stages[3].style.transform = `scale(${0.7 + (progress / 0.72) * 0.35})`;
+    } else {
+     stages[0].style.opacity = String(Math.min(1, (progress - 0.72) / 0.28));
+     stages[0].style.transform = `scale(${0.85 + ((progress - 0.72) / 0.28) * 0.15})`;
+    }
     readyToRefresh = pullDistance >= threshold;
     label.textContent = readyToRefresh? 'Release to refresh': 'Pull to refresh';
    };
@@ -16100,16 +16152,20 @@
     appBody.classList.add('pull-refresh-refreshing');
     appBody.classList.remove('pull-refresh-pulling');
     appBody.classList.add('pull-refresh-settling');
-    appBody.style.setProperty('--pull-refresh-content-offset', '82px');
-    resetDiamonds();
+    appBody.style.setProperty('--pull-refresh-content-offset', '62px');
+    resetStages();
     indicator.classList.add('visible', 'refreshing');
     indicator.style.opacity = '1';
+    spotlight.classList.add('visible');
+    spotlight.style.opacity = '1';
+    setHeaderOpacity(0.2, true);
     label.textContent = 'Refreshing...';
     try {
      await Promise.all([
       refreshExchangeApp(),
-      new Promise((resolve) => window.setTimeout(resolve, 1450))
+      new Promise((resolve) => window.setTimeout(resolve, 1800))
      ]);
+     notify('Balance refreshed');
     } catch (error) {
      console.error('Could not refresh the app data.', error);
      notify('Could not refresh right now. Please try again.');
