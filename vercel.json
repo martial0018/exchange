@@ -15,6 +15,14 @@
     {
       "source": "/api/support/chat",
       "destination": "/api/auth/me?supportChat=1"
+    },
+    {
+      "source": "/api/auth/push-token",
+      "destination": "/api/auth/me?pushToken=1"
+    },
+    {
+      "source": "/api/auth/push-event",
+      "destination": "/api/auth/me?pushEvent=1"
     }
   ]
 }

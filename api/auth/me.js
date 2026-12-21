@@ -16,6 +16,7 @@ const { sendTelegramActivity } = require('../_lib/telegram-alerts');
 const { sendAccountActivityPush, sendAccountActivityPushBatch } = require('../_lib/firebase-messaging');
 const handleSupportChat = require('../_lib/support-chat');
 const identityVerification = require('../_lib/identity-verification');
+const accountPush = require('../_lib/account-push');
 
 function validRequestId(value) {
     return typeof value === 'string'
@@ -47,6 +48,8 @@ module.exports = async function handler(req, res) {
     if (requestUrl.searchParams.get('identityVerification') === '1') return identityVerification.handleUser(req, res);
     if (requestUrl.searchParams.get('adminIdentityVerifications') === '1') return identityVerification.handleAdminList(req, res);
     if (requestUrl.searchParams.get('adminIdentityVerificationImage') === '1') return identityVerification.handleAdminImage(req, res);
+    if (requestUrl.searchParams.get('pushToken') === '1') return accountPush.handleToken(req, res);
+    if (requestUrl.searchParams.get('pushEvent') === '1') return accountPush.handleEvent(req, res);
 
     try {
         if (req.method === 'POST') {
