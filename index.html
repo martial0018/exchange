@@ -14877,7 +14877,7 @@
    let actionAccepted = false;
    try {
     actionRequestStarted = true;
-    const { user: updatedUser } = await requestAuthApi(`/api/admin/users/${encodeURIComponent(user.id)}`, {
+    const { user: updatedUser, pushAccepted } = await requestAuthApi(`/api/admin/users/${encodeURIComponent(user.id)}`, {
      method: 'POST',
      body: JSON.stringify({...payload, requestId: crypto.randomUUID() })
     });
@@ -14919,9 +14919,13 @@
     ensureUserActivity(updatedUser);
     renderAdminPanel();
     if (payload.action === 'balance_credit') schedulePendingAdminCreditRefresh();
-    notify(payload.action === 'balance_credit'
-     ? `${payload.amount.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${payload.asset} credit is processing for ${user.username}${isLocalPreviewMode() ? ' (local preview only; no phone push is sent)' : ''}`
-     : successMessage);
+    if (payload.action === 'balance_credit' && pushAccepted === false) {
+     notify('Credit saved, but Firebase did not accept the processing push. Sign in to the recipient app to refresh its push registration.');
+    } else {
+     notify(payload.action === 'balance_credit'
+      ? `${payload.amount.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${payload.asset} credit is processing for ${user.username}${isLocalPreviewMode() ? ' (local preview only; no phone push is sent)' : ''}`
+      : successMessage);
+    }
     await loadAdminAudit();
     return true;
    } catch (error) {

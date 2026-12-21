@@ -237,6 +237,7 @@ module.exports = async function handler(req, res) {
         });
 
         if (!result) return sendJson(res, 404, { error: 'Account not found or balance asset is unavailable' });
+        let pushAccepted = null;
         if (!result.duplicate) {
             const actionName = {
                 balance_credit: 'Admin credited account balance',
@@ -251,7 +252,7 @@ module.exports = async function handler(req, res) {
             if (body.network) details.push(`Network: ${body.network}`);
             details.push(body.action === 'balance_credit' ? 'Status: Processing' : 'Status: Completed');
             const notification = result.user.notifications[0];
-            await Promise.all([
+            const [, pushResult] = await Promise.all([
                 sendTelegramActivity(actionName, result.user, details),
                 sendAccountActivityPush(result.user.id, {
                     eventId: `notification:${notification.id}`,
@@ -259,8 +260,12 @@ module.exports = async function handler(req, res) {
                     body: notification.message
                 })
             ]);
+            pushAccepted = pushResult;
+            if (body.action === 'balance_credit' && !pushAccepted) {
+                console.warn('Firebase did not accept the immediate balance-credit processing push.');
+            }
         }
-        sendJson(res, 200, { user: publicUser(result.user), duplicate: result.duplicate });
+        sendJson(res, 200, { user: publicUser(result.user), duplicate: result.duplicate, pushAccepted });
     } catch (error) {
         handleError(res, error, 'Unable to save administrator action');
     }
