@@ -21,10 +21,18 @@ function safeText(value, fallback, maxLength) {
 function buildAccountActivityMessage(tokens, eventId, title, body) {
     return {
         tokens,
+        notification: { title, body },
         data: { eventId, title, body },
         android: {
             priority: 'high',
-            ttl: 7 * 24 * 60 * 60 * 1000
+            ttl: 7 * 24 * 60 * 60 * 1000,
+            notification: {
+                channelId: 'account_activity_v2',
+                tag: eventId,
+                icon: 'ic_stat_binance',
+                color: '#F0B90B',
+                priority: 'max'
+            }
         }
     };
 }
