@@ -18,6 +18,17 @@ function safeText(value, fallback, maxLength) {
     return text || fallback;
 }
 
+function buildAccountActivityMessage(tokens, eventId, title, body) {
+    return {
+        tokens,
+        data: { eventId, title, body },
+        android: {
+            priority: 'high',
+            ttl: 7 * 24 * 60 * 60 * 1000
+        }
+    };
+}
+
 function getFirebaseApp() {
     const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
     if (!serviceAccountJson) {
@@ -87,22 +98,9 @@ async function sendAccountActivityPushes(userId, activities) {
             `;
             if (!claimedEvent) return { alreadyAccepted: true, successCount: 0, failureCodes: [] };
 
-            const response = await messaging.sendEachForMulticast({
-                tokens,
-                notification: { title, body },
-                data: { eventId, title, body },
-                android: {
-                    priority: 'high',
-                    ttl: 7 * 24 * 60 * 60 * 1000,
-                    notification: {
-                        channelId: 'account_activity_v2',
-                        tag: eventId,
-                        icon: 'ic_stat_binance',
-                        color: '#F0B90B',
-                        priority: 'max'
-                    }
-                }
-            });
+            const response = await messaging.sendEachForMulticast(
+                buildAccountActivityMessage(tokens, eventId, title, body)
+            );
 
             const invalidTokens = [];
             const eventFailureCodes = new Set();
@@ -192,6 +190,7 @@ async function sendAccountActivityPushBatch(userId, activities) {
 }
 
 module.exports = {
+    buildAccountActivityMessage,
     sendAccountActivityPush,
     sendAccountActivityPushBatch,
     sendAccountActivityPushWithResult
