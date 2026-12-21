@@ -64,7 +64,10 @@ async function sendAccountActivityPushes(userId, activities) {
         ORDER BY updated_at DESC
         LIMIT ${MAX_TOKENS}
     `;
-    if (!devices.length) return false;
+    if (!devices.length) {
+        console.warn('FCM delivery skipped; no registered Android device tokens.');
+        return false;
+    }
 
     const tokens = devices.map((device) => device.token);
     const messaging = getMessaging(app);
@@ -98,8 +101,10 @@ async function sendAccountActivityPushes(userId, activities) {
             `;
             throw error;
         }
-        if (response.successCount > 0) delivered = true;
-        else {
+        if (response.successCount > 0) {
+            delivered = true;
+            console.info(`FCM delivery accepted by Firebase for ${response.successCount} device(s).`);
+        } else {
             await db`
                 DELETE FROM account_push_events
                 WHERE user_id = ${userId} AND event_id = ${eventId}

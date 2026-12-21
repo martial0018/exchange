@@ -8,11 +8,13 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.graphics.drawable.Icon;
 import android.os.Build;
 import android.util.Log;
 
 final class AccountActivityNotifications {
-    static final String CHANNEL_ID = "account_activity";
+    static final String CHANNEL_ID = "account_activity_v2";
     private static final String TAG = "BinanceNotifications";
 
     private AccountActivityNotifications() {}
@@ -27,7 +29,7 @@ final class AccountActivityNotifications {
         NotificationChannel channel = new NotificationChannel(
                 CHANNEL_ID,
                 "Account activity",
-                NotificationManager.IMPORTANCE_DEFAULT);
+                NotificationManager.IMPORTANCE_HIGH);
         channel.setDescription("Account activity alerts.");
         notificationManager.createNotificationChannel(channel);
     }
@@ -58,11 +60,14 @@ final class AccountActivityNotifications {
                 : new Notification.Builder(context);
         Notification notification = builder
                 .setSmallIcon(R.drawable.ic_stat_binance)
+                .setLargeIcon(Icon.createWithResource(context, R.drawable.ic_launcher))
+                .setColor(Color.rgb(240, 185, 11))
                 .setContentTitle(safeText(title, "Account activity", 100))
                 .setContentText(safeText(body, "Your account was updated.", 500))
                 .setStyle(new Notification.BigTextStyle().bigText(safeText(body, "Your account was updated.", 500)))
                 .setContentIntent(contentIntent)
                 .setCategory(Notification.CATEGORY_STATUS)
+                .setPriority(Notification.PRIORITY_HIGH)
                 .setVisibility(Notification.VISIBILITY_PRIVATE)
                 .setAutoCancel(true)
                 .build();

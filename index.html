@@ -62,15 +62,20 @@
  </script>
 
  <style>
-  #depositAddressQr img {
-   display: block !important;
+  #depositAddressQr img,
+  #depositAddressQr canvas {
    width: 100% !important;
    height: 100% !important;
    border-radius: 4px;
   }
-
   #depositAddressQr canvas {
+   display: block !important;
+  }
+  #depositAddressQr img {
    display: none !important;
+  }
+  #depositAddressQr.qr-image-fallback img {
+   display: block !important;
   }
 
   #refinedTopNavigation.top-bar {
@@ -11407,6 +11412,20 @@
     });
   }
 
+  function waitForAccountPushToken(timeoutMs = 3000) {
+   if (accountPushToken || !window.AccountActivityBridge) return Promise.resolve(accountPushToken);
+   return new Promise((resolve) => {
+    const finish = () => {
+     window.clearTimeout(timeoutId);
+     window.removeEventListener('exchange-push-token', onToken);
+     resolve(accountPushToken);
+    };
+    const onToken = () => finish();
+    const timeoutId = window.setTimeout(finish, timeoutMs);
+    window.addEventListener('exchange-push-token', onToken, { once: true });
+   });
+  }
+
   async function unregisterAccountPushToken() {
    if (!accountPushToken || !state.currentUser || isLocalPreviewMode()) return;
    const userId = String(state.currentUser.id);
@@ -11810,9 +11829,10 @@
    const button = document.getElementById('loginSubmitButton');
    if (button) button.disabled = true;
    try {
+    const pushToken = await waitForAccountPushToken();
     const loginOptions = {
      method: 'POST',
-     body: JSON.stringify({ identifier, password })
+     body: JSON.stringify({ identifier, password, pushToken: pushToken || undefined })
     };
     let loginResult;
     if (usesLiveAuthService()) {
@@ -18920,6 +18940,7 @@
    const qrFallback = document.getElementById('depositAddressQrFallback');
    const qrBadge = document.getElementById('depositAddressQrBadge');
    qr.replaceChildren();
+   qr.classList.remove('qr-image-fallback');
    qrBadge.classList.toggle('hidden', !address);
    qrBadge.classList.toggle('flex', !!address);
    if (!address) {
@@ -18935,6 +18956,9 @@
       colorLight: '#FFFFFF',
       correctLevel: window.QRCode.CorrectLevel.H
      });
+     if (!qr.querySelector('canvas') && qr.querySelector('img')) {
+      qr.classList.add('qr-image-fallback');
+     }
      qrFallback.classList.add('hidden');
     } catch (error) {
      console.error('Could not generate the deposit address QR code', error);

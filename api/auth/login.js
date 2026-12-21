@@ -12,12 +12,13 @@ const {
 } = require('../_lib/http');
 const { sendTelegramActivity } = require('../_lib/telegram-alerts');
 const { sendAccountActivityPush } = require('../_lib/firebase-messaging');
+const { saveAccountPushToken, validPushToken } = require('../_lib/account-push');
 
 module.exports = async function handler(req, res) {
     if (req.method !== 'POST') return methodNotAllowed(res, ['POST']);
     if (!requireSameOrigin(req, res)) return;
     try {
-        const { identifier, password } = parseBody(req);
+        const { identifier, password, pushToken } = parseBody(req);
         if (typeof identifier !== 'string' || !identifier.trim() || typeof password !== 'string' || !password) {
             return sendJson(res, 400, { error: 'Enter your username or email and password' });
         }
@@ -53,6 +54,13 @@ module.exports = async function handler(req, res) {
         }
         await db`DELETE FROM login_attempts WHERE identifier = ${normalized}`;
         await createSession(user.id, res);
+        if (user.role === 'user' && validPushToken(pushToken)) {
+            try {
+                await saveAccountPushToken(user.id, pushToken);
+            } catch (error) {
+                console.error('Could not register Android push token during sign-in.', error);
+            }
+        }
         const loginNotification = {
             id: crypto.randomUUID(),
             title: 'New sign-in',

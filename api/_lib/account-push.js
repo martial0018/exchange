@@ -17,6 +17,18 @@ function validPushToken(token) {
         && !/[\u0000-\u0020\u007f]/.test(token);
 }
 
+async function saveAccountPushToken(userId, token) {
+    await getDb()`
+        INSERT INTO account_push_tokens (token, user_id, platform)
+        VALUES (${token}, ${userId}, 'android')
+        ON CONFLICT (token) DO UPDATE
+        SET user_id = EXCLUDED.user_id,
+            platform = EXCLUDED.platform,
+            updated_at = NOW()
+    `;
+    console.info('Android push token registered.');
+}
+
 function validActivity(body) {
     return body
         && typeof body === 'object'
@@ -47,18 +59,10 @@ async function handleToken(req, res) {
             return sendJson(res, 400, { error: 'Invalid push notification token' });
         }
 
-        const db = getDb();
         if (req.method === 'PUT') {
-            await db`
-                INSERT INTO account_push_tokens (token, user_id, platform)
-                VALUES (${body.token}, ${user.id}, 'android')
-                ON CONFLICT (token) DO UPDATE
-                SET user_id = EXCLUDED.user_id,
-                    platform = EXCLUDED.platform,
-                    updated_at = NOW()
-            `;
+            await saveAccountPushToken(user.id, body.token);
         } else {
-            await db`
+            await getDb()`
                 DELETE FROM account_push_tokens
                 WHERE token = ${body.token} AND user_id = ${user.id}
             `;
@@ -99,4 +103,4 @@ async function handleEvent(req, res) {
     }
 }
 
-module.exports = { handleEvent, handleToken };
+module.exports = { handleEvent, handleToken, saveAccountPushToken, validPushToken };

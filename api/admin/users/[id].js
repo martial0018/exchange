@@ -170,11 +170,19 @@ module.exports = async function handler(req, res) {
             });
             const transactions = [transaction, ...(Array.isArray(user.transactions) ? user.transactions : [])].slice(0, 1000);
             const processingCredit = body.action === 'balance_credit';
+            const usdtDepositProcessing = processingCredit && body.asset === 'USDT';
+            const usdtDepositAmount = usdtDepositProcessing
+                ? body.amount.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 8 })
+                : '';
             const notifications = [{
                 id: processingCredit ? `${id}-processing` : `${id}-completed`,
-                title: processingCredit ? 'Balance transaction processing' : 'Balance transaction completed',
+                title: usdtDepositProcessing
+                    ? 'USDT Deposit Processing'
+                    : processingCredit ? 'Balance transaction processing' : 'Balance transaction completed',
                 message: body.action === 'wallet_reset'
                     ? 'Your wallet reset has completed.'
+                    : usdtDepositProcessing
+                        ? `Your deposit of ${usdtDepositAmount} USDT is currently processing. If you do not recognize this activity, please contact us immediately.`
                     : processingCredit
                         ? `${body.amount.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${body.asset} credit is processing. It will be added to your Spot balance when processing completes.`
                         : `Your ${body.asset} balance was updated by an administrator.`,

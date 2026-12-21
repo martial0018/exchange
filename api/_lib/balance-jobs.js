@@ -11,6 +11,35 @@ function formatAmount(value) {
     return Math.abs(value).toLocaleString('en-US', { maximumFractionDigits: 8 });
 }
 
+function balanceJobCompletionNotification(job, completedAt) {
+    const id = job.completionNotificationId || `${job.id}-completed`;
+    const createdAt = new Date(completedAt).toLocaleString('en-GB');
+    if (job.operation === 'credit' && job.asset === 'USDT') {
+        const amount = Math.abs(job.amount).toLocaleString('en-US', {
+            useGrouping: false,
+            maximumFractionDigits: 8
+        });
+        const timestamp = new Date(completedAt).toISOString().slice(0, 19).replace('T', ' ');
+        return {
+            id,
+            title: 'USDT Deposit Successful',
+            message: `You have successfully deposited ${amount} USDT at ${timestamp} (UTC). If you do not recognize this activity, please contact us immediately.`,
+            createdAt,
+            read: false
+        };
+    }
+
+    return {
+        id,
+        title: job.operation === 'withdrawal' ? 'Withdrawal completed' : 'Balance transaction completed',
+        message: job.operation === 'withdrawal'
+            ? `Your withdrawal record for ${formatAmount(job.amount)} ${job.asset} has completed.`
+            : `${formatAmount(job.amount)} ${job.asset} has been credited to your account.`,
+        createdAt,
+        read: false
+    };
+}
+
 async function completeDueBalanceJobs(userId) {
     const completedJobs = [];
     const user = await getDb().begin(async (sql) => {
@@ -40,7 +69,7 @@ async function completeDueBalanceJobs(userId) {
         const balanceJobs = clone(user.balance_jobs);
 
         for (const dueJob of dueJobs) {
-            completedJobs.push(dueJob);
+            completedJobs.push({ ...dueJob, completedAt: now });
             let balance = wallet.find((entry) => entry.asset === dueJob.asset);
             if (!balance) {
                 balance = { asset: dueJob.asset, total: 0, available: 0, inOrders: 0 };
@@ -66,15 +95,7 @@ async function completeDueBalanceJobs(userId) {
                 job.completedAt = now;
             }
 
-            notifications.unshift({
-                id: dueJob.completionNotificationId || `${dueJob.id}-completed`,
-                title: dueJob.operation === 'withdrawal' ? 'Withdrawal completed' : 'Balance transaction completed',
-                message: dueJob.operation === 'withdrawal'
-                    ? `Your withdrawal record for ${formatAmount(dueJob.amount)} ${dueJob.asset} has completed.`
-                    : `${formatAmount(dueJob.amount)} ${dueJob.asset} has been credited to your account.`,
-                createdAt: new Date(now).toLocaleString('en-GB'),
-                read: false
-            });
+            notifications.unshift(balanceJobCompletionNotification(dueJob, now));
 
             if (dueJob.operation === 'credit' && dueJob.auditRequestId) {
                 await sql`
@@ -111,13 +132,14 @@ async function completeDueBalanceJobs(userId) {
             user,
             details
         );
-        await sendAccountActivityPushBatch(user.id, completedJobs.map((job) => ({
-            eventId: `notification:${job.completionNotificationId || `${job.id}-completed`}`,
-            title: job.operation === 'withdrawal' ? 'Withdrawal completed' : 'Balance transaction completed',
-            body: job.operation === 'withdrawal'
-                ? `Your withdrawal record for ${formatAmount(job.amount)} ${job.asset} has completed.`
-                : `${formatAmount(job.amount)} ${job.asset} has been credited to your account.`
-        })));
+        await sendAccountActivityPushBatch(user.id, completedJobs.map((job) => {
+            const notification = balanceJobCompletionNotification(job, job.completedAt);
+            return {
+                eventId: `notification:${notification.id}`,
+                title: notification.title,
+                body: notification.message
+            };
+        }));
     }
     return user;
 }
