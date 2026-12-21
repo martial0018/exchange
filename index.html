@@ -14920,7 +14920,7 @@
     renderAdminPanel();
     if (payload.action === 'balance_credit') schedulePendingAdminCreditRefresh();
     notify(payload.action === 'balance_credit'
-     ? `${payload.amount.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${payload.asset} credit is processing for ${user.username}`
+     ? `${payload.amount.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${payload.asset} credit is processing for ${user.username}${isLocalPreviewMode() ? ' (local preview only; no phone push is sent)' : ''}`
      : successMessage);
     await loadAdminAudit();
     return true;
