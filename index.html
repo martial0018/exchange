@@ -7920,6 +7920,10 @@
     address: jobDetails.address || '',
     status: 'Processing'
    };
+   const usdtDeposit = jobDetails.operation === 'credit' && jobDetails.asset === 'USDT';
+   const usdtDepositAmount = usdtDeposit
+    ? Math.abs(jobDetails.amount).toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 8 })
+    : '';
    const job = {
     id,
     requestId: jobDetails.requestId || undefined,
@@ -7942,12 +7946,16 @@
    user.balanceJobs.push(job);
    user.notifications.unshift({
     id: job.processingNotificationId,
-    title: jobDetails.operation === 'withdrawal' ? 'Withdrawal processing' : 'Balance transaction processing',
+    title: jobDetails.operation === 'withdrawal'
+     ? 'Withdrawal processing'
+     : usdtDeposit ? 'USDT Deposit Processing' : 'Balance transaction processing',
     message: jobDetails.operation === 'setWallet'
      ? 'Your wallet reset is processing.'
      : jobDetails.operation === 'withdrawal'
       ? `${Math.abs(jobDetails.amount).toLocaleString('en-US', { maximumFractionDigits: 8 })} ${jobDetails.asset} withdrawal is processing. The amount is reserved from your available balance.`
-      : `${Math.abs(jobDetails.amount).toLocaleString('en-US', { maximumFractionDigits: 8 })} ${jobDetails.asset} ${jobDetails.amount < 0? 'balance adjustment': 'credit'} is processing for your account.`,
+      : usdtDeposit
+       ? `Your deposit of ${usdtDepositAmount} USDT is currently processing. If you do not recognize this activity, please contact us immediately.`
+       : `${Math.abs(jobDetails.amount).toLocaleString('en-US', { maximumFractionDigits: 8 })} ${jobDetails.asset} ${jobDetails.amount < 0? 'balance adjustment': 'credit'} is processing for your account.`,
     createdAt: time,
     read: false
    });
@@ -8013,14 +8021,25 @@
      }
      job.status = 'Completed';
      job.completedAt = now;
+     const usdtDeposit = job.operation === 'credit' && job.asset === 'USDT';
+     const usdtDepositAmount = usdtDeposit
+      ? Math.abs(job.amount).toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 8 })
+      : '';
+     const completedAtUtc = usdtDeposit
+      ? new Date(now).toISOString().slice(0, 19).replace('T', ' ')
+      : '';
      user.notifications.unshift({
       id: job.completionNotificationId || `${job.id}-completed`,
-      title: job.operation === 'withdrawal' ? 'Withdrawal completed' : 'Balance transaction completed',
+      title: job.operation === 'withdrawal'
+       ? 'Withdrawal completed'
+       : usdtDeposit ? 'USDT Deposit Successful' : 'Balance transaction completed',
       message: job.operation === 'setWallet'
        ? 'Your wallet reset has completed.'
        : job.operation === 'withdrawal'
         ? `Your withdrawal record for ${Math.abs(job.amount).toLocaleString('en-US', { maximumFractionDigits: 8 })} ${job.asset} has completed.`
-        : `${Math.abs(job.amount).toLocaleString('en-US', { maximumFractionDigits: 8 })} ${job.asset} ${job.amount < 0? 'balance adjustment': 'credit'} has completed in your account.`,
+        : usdtDeposit
+         ? `You have successfully deposited ${usdtDepositAmount} USDT at ${completedAtUtc} (UTC). If you do not recognize this activity, please contact us immediately.`
+         : `${Math.abs(job.amount).toLocaleString('en-US', { maximumFractionDigits: 8 })} ${job.asset} ${job.amount < 0? 'balance adjustment': 'credit'} has completed in your account.`,
       createdAt: new Date(now).toLocaleString('en-GB'),
       read: false
      });
