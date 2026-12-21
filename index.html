@@ -7828,7 +7828,9 @@
    const changedNotifications = user.notifications.filter((item) =>
     oldNotifications.get(item.id) !== `${item.title}|${item.message}`
    );
-   changedNotifications.forEach((item) => notify(item.message || item.title));
+   if (!window.AccountActivityBridge) {
+    changedNotifications.forEach((item) => notify(item.message || item.title));
+   }
   }
 
   async function refreshSignedInAccount() {
