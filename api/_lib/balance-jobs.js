@@ -132,20 +132,6 @@ async function completeDueBalanceJobs(userId) {
             user,
             details
         );
-        const processingActivities = completedJobs
-            .filter((job) => job.operation === 'credit' && job.asset === 'USDT')
-            .map((job) => {
-                const amount = Math.abs(job.amount).toLocaleString('en-US', {
-                    useGrouping: false,
-                    maximumFractionDigits: 8
-                });
-                return {
-                    eventId: `notification:${job.processingNotificationId || `${job.id}-processing`}`,
-                    title: 'USDT Deposit Processing',
-                    body: `Your deposit of ${amount} USDT is currently processing. If you do not recognize this activity, please contact us immediately.`
-                };
-            });
-        await sendAccountActivityPushBatch(user.id, processingActivities);
         await sendAccountActivityPushBatch(user.id, completedJobs.map((job) => {
             const notification = balanceJobCompletionNotification(job, job.completedAt);
             return {

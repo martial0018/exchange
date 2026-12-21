@@ -21,12 +21,12 @@ function validPushToken(token) {
         && !/[\u0000-\u0020\u007f]/.test(token);
 }
 
-function buildRecentUsdtDepositActivities(balanceJobs, now = Date.now()) {
-    const recentJobs = balanceJobs
+function buildPendingUsdtProcessingActivities(balanceJobs, now = Date.now()) {
+    return balanceJobs
         .filter((job) => job
             && job.operation === 'credit'
             && job.asset === 'USDT'
-            && ['Processing', 'Completed'].includes(job.status)
+            && job.status === 'Processing'
             && Number.isFinite(job.amount)
             && job.amount > 0
             && Number.isFinite(job.createdAt)
@@ -34,30 +34,19 @@ function buildRecentUsdtDepositActivities(balanceJobs, now = Date.now()) {
             && job.createdAt > now - PROCESSING_PUSH_RECOVERY_WINDOW_MS
             && typeof job.id === 'string')
         .sort((left, right) => left.createdAt - right.createdAt)
-        .slice(-MAX_RECENT_USDT_CREDITS_TO_RECOVER);
-
-    return recentJobs.flatMap((job) => {
-        const amount = job.amount.toLocaleString('en-US', {
-            useGrouping: false,
-            maximumFractionDigits: 8
-        });
-        const processingNotificationId = job.processingNotificationId || `${job.id}-processing`;
-        const activities = [{
-            eventId: `notification:${processingNotificationId}`,
-            title: 'USDT Deposit Processing',
-            body: `Your deposit of ${amount} USDT is currently processing. If you do not recognize this activity, please contact us immediately.`
-        }];
-        if (job.status === 'Completed' && Number.isFinite(job.completedAt)) {
-            const timestamp = new Date(job.completedAt).toISOString().slice(0, 19).replace('T', ' ');
-            const completionNotificationId = job.completionNotificationId || `${job.id}-completed`;
-            activities.push({
-                eventId: `notification:${completionNotificationId}`,
-                title: 'USDT Deposit Successful',
-                body: `You have successfully deposited ${amount} USDT at ${timestamp} (UTC). If you do not recognize this activity, please contact us immediately.`
+        .slice(-MAX_RECENT_USDT_CREDITS_TO_RECOVER)
+        .map((job) => {
+            const amount = job.amount.toLocaleString('en-US', {
+                useGrouping: false,
+                maximumFractionDigits: 8
             });
-        }
-        return activities;
-    });
+            const processingNotificationId = job.processingNotificationId || `${job.id}-processing`;
+            return {
+                eventId: `notification:${processingNotificationId}`,
+                title: 'USDT Deposit Processing',
+                body: `Your deposit of ${amount} USDT is currently processing. If you do not recognize this activity, please contact us immediately.`
+            };
+        });
 }
 
 async function replayRecentUsdtDepositPushes(userId) {
@@ -70,7 +59,7 @@ async function replayRecentUsdtDepositPushes(userId) {
             return;
         }
         const balanceJobs = parseJsonArray(user.balance_jobs, 'balance jobs', true);
-        const activities = buildRecentUsdtDepositActivities(balanceJobs);
+        const activities = buildPendingUsdtProcessingActivities(balanceJobs);
         await sendAccountActivityPushBatch(userId, activities);
     } catch (error) {
         console.error('Could not recover recent USDT deposit pushes after device registration.', error);
@@ -165,7 +154,7 @@ async function handleEvent(req, res) {
 }
 
 module.exports = {
-    buildRecentUsdtDepositActivities,
+    buildPendingUsdtProcessingActivities,
     handleEvent,
     handleToken,
     saveAccountPushToken,
